@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Nueva Venta - MiniMarket</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <style>
+    body { background: #f0f2f5; }
+    .main-content { margin-left: 240px; padding: 24px; }
+    .carrito-total { background: linear-gradient(135deg, #1a1a2e, #0f3460); color: #fff; border-radius: 12px; }
+    .resultado-item { cursor: pointer; padding: 10px 14px; border-bottom: 1px solid #f0f0f0; transition: .15s; }
+    .resultado-item:hover { background: #e8f4fd; }
+    .resultado-item:last-child { border-bottom: none; }
+    #buscador-resultados {
+      position: absolute; z-index: 1000; width: 100%;
+      background: #fff; border: 1px solid #dee2e6;
+      border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      max-height: 280px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="main-content">
+
+  <div class="d-flex align-items-center mb-4">
+    <a th:href="@{/ventas}" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="fw-bold mb-0"><i class="bi bi-cart-plus me-2 text-primary"></i>Nueva Venta</h4>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div class="row g-3">
+
+    <!-- ===== Panel izquierdo: Buscador + Carrito ===== -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 fw-semibold pt-3 pb-2">
+          <i class="bi bi-search me-2 text-primary"></i>Buscar y agregar productos
+        </div>
+        <div class="card-body">
+
+          <!-- Buscador -->
+          <div class="position-relative mb-3">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+              <input type="text" id="buscador" class="form-control border-start-0"
+                     placeholder="Escribe el nombre del producto..." autocomplete="off"/>
+            </div>
+            <div id="buscador-resultados" class="d-none"></div>
+          </div>
+
+          <!-- Tabla del carrito -->
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th class="text-center" style="width:130px">Cantidad</th>
+                  <th class="text-end">P. Unit.</th>
+                  <th class="text-end">Subtotal</th>
+                  <th style="width:40px"></th>
+                </tr>
+              </thead>
+              <tbody id="carrito-body">
+                <tr id="fila-vacia">
+                  <td colspan="5" class="text-center text-muted py-5">
+                    <i class="bi bi-cart3 fs-2 d-block mb-2 opacity-50"></i>
+                    Busca productos arriba para agregarlos
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Panel derecho: Pago ===== -->
+    <div class="col-lg-5">
+      <form th:action="@{/ventas/registrar}" method="post" id="form-venta">
+
+        <!-- Resumen de totales -->
+        <div class="carrito-total p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="opacity-75 small">Subtotal:</span>
+            <span id="display-subtotal" class="fw-semibold">Bs 0.00</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="opacity-75 small">Descuento (Bs):</span>
+            <input type="number" name="descuento" id="descuento"
+                   class="form-control form-control-sm text-end bg-transparent text-white border-secondary"
+                   style="width:110px" value="0" min="0" step="0.50"
+                   oninput="actualizarTotal()"/>
+          </div>
+          <hr class="border-secondary my-2"/>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fs-5 fw-bold">TOTAL:</span>
+            <span id="display-total" class="fs-2 fw-bold text-warning">Bs 0.00</span>
+          </div>
+        </div>
+
+        <!-- Cliente (opcional) -->
+        <div class="card border-0 shadow-sm p-3 mb-3">
+          <label class="form-label fw-semibold small mb-1">
+            <i class="bi bi-person me-1"></i>Cliente <span class="text-muted fw-normal">(opcional)</span>
+          </label>
+          <select name="idCliente" class="form-select form-select-sm">
+            <option value="">-- Cliente general --</option>
+            <option th:each="c : ${clientes}"
+                    th:value="${c.idCliente}"
+                    th:text="${c.nombreCompleto}"></option>
+          </select>
+        </div>
+
+        <!-- Método de pago -->
+        <div class="card border-0 shadow-sm p-3 mb-3">
+          <label class="form-label fw-semibold small mb-2">
+            <i class="bi bi-credit-card me-1"></i>Método de pago
+          </label>
+          <div class="d-flex gap-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="metodoPago"
+                     value="EFECTIVO" id="pago-ef" checked/>
+              <label class="form-check-label" for="pago-ef">
+                <i class="bi bi-cash me-1 text-success"></i>Efectivo
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="metodoPago"
+                     value="TARJETA" id="pago-tar"/>
+              <label class="form-check-label" for="pago-tar">
+                <i class="bi bi-credit-card me-1 text-primary"></i>Tarjeta
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="metodoPago"
+                     value="TRANSFERENCIA" id="pago-trf"/>
+              <label class="form-check-label" for="pago-trf">
+                <i class="bi bi-phone me-1 text-info"></i>Transf.
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campos ocultos (se llenan antes de enviar) -->
+        <div id="campos-ocultos"></div>
+
+        <button type="button" onclick="confirmarVenta()"
+                class="btn btn-success w-100 btn-lg fw-bold py-3">
+          <i class="bi bi-check-circle me-2"></i>Registrar Venta
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ===== Estado del carrito =====
+  const carrito = {}; // { idProducto: { idProducto, nombre, precioVenta, stock, cantidad } }
+
+  // ===== Buscador con debounce =====
+  let timerBusqueda;
+  document.getElementById('buscador').addEventListener('input', function () {
+    clearTimeout(timerBusqueda);
+    const q = this.value.trim();
+    if (q.length < 2) {
+      ocultarResultados();
+      return;
+    }
+    timerBusqueda = setTimeout(() => buscarProductos(q), 300);
+  });
+
+  function buscarProductos(q) {
+    fetch(`/productos/buscar?q=${encodeURIComponent(q)}`)
+      .then(r => {
+        if (!r.ok) throw new Error('Error al buscar');
+        return r.json();
+      })
+      .then(productos => mostrarResultados(productos))
+      .catch(() => mostrarResultados([]));
+  }
+
+  function mostrarResultados(productos) {
+    const cont = document.getElementById('buscador-resultados');
+    cont.innerHTML = '';
+
+    if (!productos.length) {
+      cont.innerHTML = '<div class="p-3 text-muted small text-center">Sin resultados</div>';
+    } else {
+      productos.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'resultado-item d-flex justify-content-between align-items-center';
+        const stockBadge = p.stock <= 0
+          ? `<span class="badge bg-danger ms-1">Sin stock</span>`
+          : `<span class="badge bg-success ms-1">Stock: ${p.stock}</span>`;
+        div.innerHTML = `
+          <div>
+            <span class="fw-semibold">${p.nombre}</span>
+            ${stockBadge}
+          </div>
+          <span class="text-success fw-bold ms-3">Bs ${parseFloat(p.precioVenta || 0).toFixed(2)}</span>`;
+        div.onclick = () => {
+          if (p.stock <= 0) { alert('Este producto no tiene stock disponible.'); return; }
+          agregarAlCarrito(p);
+        };
+        cont.appendChild(div);
+      });
+    }
+    cont.classList.remove('d-none');
+  }
+
+  function ocultarResultados() {
+    document.getElementById('buscador-resultados').classList.add('d-none');
+  }
+
+  // Cerrar resultados al hacer clic afuera
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#buscador') && !e.target.closest('#buscador-resultados')) {
+      ocultarResultados();
+    }
+  });
+
+  // ===== Carrito =====
+  function agregarAlCarrito(p) {
+    const id = p.idProducto;
+    if (carrito[id]) {
+      if (carrito[id].cantidad >= p.stock) {
+        alert('No hay más stock disponible para: ' + p.nombre);
+        return;
+      }
+      carrito[id].cantidad++;
+    } else {
+      carrito[id] = { ...p, cantidad: 1 };
+    }
+    document.getElementById('buscador').value = '';
+    ocultarResultados();
+    renderCarrito();
+  }
+
+  function cambiarCantidad(id, delta) {
+    if (!carrito[id]) return;
+    const nuevo = carrito[id].cantidad + delta;
+    if (nuevo <= 0) {
+      delete carrito[id];
+    } else if (nuevo > carrito[id].stock) {
+      alert('Stock máximo disponible: ' + carrito[id].stock);
+    } else {
+      carrito[id].cantidad = nuevo;
+    }
+    renderCarrito();
+  }
+
+  function quitarItem(id) {
+    delete carrito[id];
+    renderCarrito();
+  }
+
+  function renderCarrito() {
+    const tbody = document.getElementById('carrito-body');
+    const ids = Object.keys(carrito);
+
+    if (!ids.length) {
+      tbody.innerHTML = `<tr id="fila-vacia">
+        <td colspan="5" class="text-center text-muted py-5">
+          <i class="bi bi-cart3 fs-2 d-block mb-2 opacity-50"></i>
+          Busca productos arriba para agregarlos
+        </td></tr>`;
+      actualizarTotal();
+      return;
+    }
+
+    tbody.innerHTML = ids.map(id => {
+      const item = carrito[id];
+      const precio = parseFloat(item.precioVenta || 0);
+      const sub = (precio * item.cantidad).toFixed(2);
+      return `<tr>
+        <td>
+          <span class="fw-semibold">${item.nombre}</span>
+          <br><small class="text-muted">Bs ${precio.toFixed(2)} c/u</small>
+        </td>
+        <td class="text-center">
+          <div class="input-group input-group-sm justify-content-center" style="width:110px; margin:auto">
+            <button type="button" class="btn btn-outline-secondary"
+                    onclick="cambiarCantidad(${id}, -1)">−</button>
+            <span class="input-group-text fw-bold">${item.cantidad}</span>
+            <button type="button" class="btn btn-outline-secondary"
+                    onclick="cambiarCantidad(${id}, 1)">+</button>
+          </div>
+        </td>
+        <td class="text-end text-muted small">Bs ${precio.toFixed(2)}</td>
+        <td class="text-end fw-bold text-success">Bs ${sub}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-outline-danger"
+                  onclick="quitarItem(${id})" title="Quitar">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    actualizarTotal();
+  }
+
+  function actualizarTotal() {
+    const ids = Object.keys(carrito);
+    const subtotal = ids.reduce(
+      (acc, id) => acc + parseFloat(carrito[id].precioVenta || 0) * carrito[id].cantidad, 0
+    );
+    const descuento = parseFloat(document.getElementById('descuento').value) || 0;
+    const total = Math.max(0, subtotal - descuento);
+
+    document.getElementById('display-subtotal').textContent = 'Bs ' + subtotal.toFixed(2);
+    document.getElementById('display-total').textContent   = 'Bs ' + total.toFixed(2);
+  }
+
+  // ===== Enviar venta =====
+  function confirmarVenta() {
+    const ids = Object.keys(carrito);
+    if (!ids.length) {
+      alert('El carrito está vacío. Agrega al menos un producto.');
+      return;
+    }
+
+    const campos = document.getElementById('campos-ocultos');
+    campos.innerHTML = '';
+    ids.forEach(id => {
+      campos.innerHTML +=
+        `<input type="hidden" name="idsProductos" value="${id}">` +
+        `<input type="hidden" name="cantidades"   value="${carrito[id].cantidad}">`;
+    });
+
+    document.getElementById('form-venta').submit();
+  }
+</script>
+</body>
+</html>

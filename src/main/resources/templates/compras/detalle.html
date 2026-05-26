@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Detalle Compra - MiniMarket</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <style> body{background:#f0f2f5;} .main-content{margin-left:240px;padding:24px;} </style>
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="main-content">
+  <div class="d-flex align-items-center mb-4">
+    <a th:href="@{/compras}" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="fw-bold mb-0">Detalle Compra #<span th:text="${compra.idCompra}"></span></h4>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm p-3">
+        <p class="mb-1 text-muted small">Fecha</p>
+        <p class="fw-semibold" th:text="${#temporals.format(compra.fecha,'dd/MM/yyyy HH:mm')}"></p>
+        <p class="mb-1 text-muted small">Empleado</p>
+        <p class="fw-semibold" th:text="${compra.empleado.nombre + ' ' + compra.empleado.apellido}"></p>
+        <p class="mb-1 text-muted small">Proveedor</p>
+        <p class="fw-semibold" th:text="${compra.proveedor?.nombre ?: 'Sin proveedor'}"></p>
+        <p class="mb-1 text-muted small">Observaciones</p>
+        <p class="text-muted" th:text="${compra.observaciones ?: '-'}"></p>
+        <hr/>
+        <div class="d-flex justify-content-between fw-bold fs-5 text-warning">
+          <span>TOTAL:</span>
+          <span>Bs <span th:text="${#numbers.formatDecimal(compra.total,1,2)}"></span></span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold border-0 pt-3">Productos comprados</div>
+        <div class="card-body p-0">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Producto</th><th class="text-center">Cantidad</th>
+                  <th class="text-end">P.Unit</th><th class="text-end">Subtotal</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${compra.detalles}">
+                <td th:text="${d.producto.nombre}"></td>
+                <td class="text-center" th:text="${d.cantidad}"></td>
+                <td class="text-end">Bs <span th:text="${#numbers.formatDecimal(d.precioUnitario,1,2)}"></span></td>
+                <td class="text-end fw-semibold">Bs <span th:text="${#numbers.formatDecimal(d.subtotal,1,2)}"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
