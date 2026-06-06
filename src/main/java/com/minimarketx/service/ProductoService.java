@@ -47,4 +47,8 @@ public class ProductoService {
     public long contarActivos() {
         return productoRepository.findByActivoTrueOrderByNombreAsc().size();
     }
+
+    public long contarAgotados() {
+        return productoRepository.countAgotados();
+    }
 }

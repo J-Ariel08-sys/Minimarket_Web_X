@@ -97,12 +97,33 @@ public class VentaService {
     public BigDecimal totalVentasHoy() {
         LocalDateTime inicio = LocalDate.now().atStartOfDay();
         LocalDateTime fin = inicio.plusDays(1);
-        return ventaRepository.sumTotalByFechaBetween(inicio, fin);
+        BigDecimal result = ventaRepository.sumTotalByFechaBetween(inicio, fin);
+        return result != null ? result : BigDecimal.ZERO;
     }
 
     public long contarVentasHoy() {
         LocalDateTime inicio = LocalDate.now().atStartOfDay();
         LocalDateTime fin = inicio.plusDays(1);
         return ventaRepository.countByFechaBetween(inicio, fin);
+    }
+
+    public BigDecimal totalVentasMes() {
+        LocalDateTime inicio = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime fin = LocalDate.now().plusDays(1).atStartOfDay();
+        BigDecimal result = ventaRepository.sumTotalByFechaBetween(inicio, fin);
+        return result != null ? result : BigDecimal.ZERO;
+    }
+
+    public List<Venta> ultimasVentas(int limit) {
+        return ventaRepository.findAllByOrderByFechaDesc().stream().limit(limit).toList();
+    }
+
+    public List<Object[]> topProductos() {
+        return ventaRepository.topProductosVendidos();
+    }
+
+    public List<Object[]> ventasPorDia30() {
+        LocalDateTime inicio = LocalDate.now().minusDays(29).atStartOfDay();
+        return ventaRepository.ventasPorDia(inicio);
     }
 }

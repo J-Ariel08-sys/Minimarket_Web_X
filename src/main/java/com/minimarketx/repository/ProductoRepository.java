@@ -14,4 +14,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     // Productos con stock igual o menor al stock mínimo
     @Query("SELECT p FROM Producto p WHERE p.activo = true AND p.stock <= p.stockMinimo")
     List<Producto> findProductosStockBajo();
+
+    @Query("SELECT COUNT(p) FROM Producto p WHERE p.activo = true AND (p.stock IS NULL OR p.stock = 0)")
+    long countAgotados();
 }

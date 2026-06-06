@@ -3,98 +3,232 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 
-<!-- ===== SIDEBAR ===== -->
-<nav th:fragment="sidebar" id="sidebar" class="d-flex flex-column bg-dark text-white"
-     style="width:240px; min-height:100vh; position:fixed; top:0; left:0; z-index:100;">
+<nav th:fragment="sidebar" id="sidebar"
+     class="d-flex flex-column text-white"
+     style="width:240px; min-height:100vh; position:fixed; top:0; left:0; z-index:100; transition: background 0.3s;">
 
-  <!-- Logo -->
-  <div class="p-3 border-bottom border-secondary text-center">
-    <span class="fs-5 fw-bold text-warning">🛒 MiniMarket</span>
+  <!-- Color base: ADMIN (dark navy) -->
+  <style>
+    #sidebar { background: #0f172a; }
+    #sidebar .nav-link { color: rgba(255,255,255,0.55); border-radius: 8px; padding: 0.5rem 0.75rem; transition: all 0.18s; }
+    #sidebar .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    #sidebar .nav-link.active-link { background: rgba(255,255,255,0.18); color: #fff; font-weight: 500; }
+    #sidebar .section-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); padding: 0.5rem 0.75rem 0.2rem; text-transform: uppercase; }
+    #sidebar .brand-area { border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #sidebar .user-area { border-top: 1px solid rgba(255,255,255,0.1); }
+    #sidebar .role-badge { font-size: 0.68rem; background: rgba(255,255,255,0.12); border-radius: 4px; padding: 1px 6px; color: rgba(255,255,255,0.55); }
+  </style>
+
+  <!-- ALMACEN: dark forest green -->
+  <style sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')">
+    #sidebar { background: #0a2918 !important; }
+    #sidebar .nav-link.active-link { background: rgba(74,222,128,0.2) !important; color: #86efac !important; }
+    #sidebar .section-label { color: rgba(134,239,172,0.4) !important; }
+  </style>
+
+  <!-- CAJERO: dark orange -->
+  <style sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')">
+    #sidebar { background: #7c1d00 !important; }
+    #sidebar .nav-link.active-link { background: rgba(251,146,60,0.25) !important; color: #fdba74 !important; }
+    #sidebar .section-label { color: rgba(253,186,116,0.5) !important; }
+    #sidebar .role-badge { background: rgba(251,146,60,0.2) !important; }
+  </style>
+
+  <!-- Logo / Brand -->
+  <div class="brand-area p-3 text-center">
+    <div class="d-flex align-items-center justify-content-center gap-2">
+      <span style="font-size:1.3rem;">&#128722;</span>
+      <span class="fw-bold" style="font-size:1.05rem; letter-spacing:0.5px;">MiniMarket</span>
+    </div>
   </div>
 
-  <!-- Navegación -->
-  <ul class="nav flex-column p-2 flex-grow-1">
+  <!-- Navegacion -->
+  <ul class="nav flex-column p-2 flex-grow-1 gap-1">
 
+    <!-- Dashboard (todos los roles) -->
     <li class="nav-item">
-      <a th:href="@{/dashboard}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-speedometer2 me-2"></i>Dashboard
-      </a>
-    </li>
-
-    <li class="nav-item mt-1">
-      <span class="px-3 text-muted small text-uppercase">Inventario</span>
-    </li>
-    <li class="nav-item">
-      <a th:href="@{/productos}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-box-seam me-2"></i>Productos
-      </a>
-    </li>
-    <li class="nav-item">
-      <a th:href="@{/categorias}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-tags me-2"></i>Categorías
+      <a th:href="@{/dashboard}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/dashboard')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-speedometer2"></i>Dashboard
       </a>
     </li>
 
-    <li class="nav-item mt-1">
-      <span class="px-3 text-muted small text-uppercase">Operaciones</span>
-    </li>
-    <li class="nav-item">
-      <a th:href="@{/ventas/nueva}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-cart-plus me-2"></i>Nueva Venta
-      </a>
-    </li>
-    <li class="nav-item">
-      <a th:href="@{/ventas}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-receipt me-2"></i>Historial Ventas
-      </a>
-    </li>
-
-    <li sec:authorize="hasAnyRole('ADMIN','ALMACEN')" class="nav-item">
-      <a th:href="@{/compras/nueva}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-truck me-2"></i>Nueva Compra
-      </a>
-    </li>
-    <li sec:authorize="hasAnyRole('ADMIN','ALMACEN')" class="nav-item">
-      <a th:href="@{/compras}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-bag-check me-2"></i>Historial Compras
-      </a>
-    </li>
-
-    <li class="nav-item mt-1">
-      <span class="px-3 text-muted small text-uppercase">Clientes</span>
-    </li>
-    <li class="nav-item">
-      <a th:href="@{/clientes}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-people me-2"></i>Clientes
-      </a>
-    </li>
-
-    <li sec:authorize="hasRole('ADMIN')" class="nav-item mt-1">
-      <span class="px-3 text-muted small text-uppercase">Admin</span>
+    <!-- === ADMIN: menu completo === -->
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Ventas</span>
     </li>
     <li sec:authorize="hasRole('ADMIN')" class="nav-item">
-      <a th:href="@{/proveedores}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-building me-2"></i>Proveedores
+      <a th:href="@{/ventas/nueva}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/ventas/nueva')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-cart-plus"></i>Nueva Venta
       </a>
     </li>
     <li sec:authorize="hasRole('ADMIN')" class="nav-item">
-      <a th:href="@{/reportes}" class="nav-link text-white-50 py-2">
-        <i class="bi bi-bar-chart-line me-2"></i>Reportes
+      <a th:href="@{/ventas}"
+         th:classappend="${currentUri != null and currentUri == '/ventas'} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-receipt"></i>Historial Ventas
+      </a>
+    </li>
+
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Inventario</span>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/productos}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/productos')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-box-seam"></i>Productos
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/categorias}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/categorias')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-tags"></i>Categorias
+      </a>
+    </li>
+
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Clientes</span>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/clientes}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/clientes')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-people"></i>Clientes
+      </a>
+    </li>
+
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Administracion</span>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/proveedores}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/proveedores')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-building"></i>Proveedores
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/compras}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/compras')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-truck"></i>Compras
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/reportes}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/reportes')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-bar-chart-line"></i>Reportes
+      </a>
+    </li>
+
+    <!-- === ALMACEN: menu de bodeguero === -->
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Inventario</span>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/productos}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/productos')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-box-seam"></i>Productos
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/categorias}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/categorias')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-tags"></i>Categorias
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item mt-2">
+      <span class="section-label">Compras</span>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/compras/nueva}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/compras/nueva')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-truck"></i>Nueva Compra
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/compras}"
+         th:classappend="${currentUri != null and currentUri == '/compras'} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-bag-check"></i>Historial Compras
+      </a>
+    </li>
+    <li sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')" class="nav-item">
+      <a th:href="@{/proveedores}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/proveedores')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-building"></i>Proveedores
+      </a>
+    </li>
+
+    <!-- === CAJERO: menu simplificado === -->
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item mt-2">
+      <span class="section-label">Ventas</span>
+    </li>
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item">
+      <a th:href="@{/ventas/nueva}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/ventas/nueva')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-cart-plus"></i>Nueva Venta
+      </a>
+    </li>
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item">
+      <a th:href="@{/ventas}"
+         th:classappend="${currentUri != null and currentUri == '/ventas'} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-receipt"></i>Ventas del Dia
+      </a>
+    </li>
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item mt-2">
+      <span class="section-label">Clientes</span>
+    </li>
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item">
+      <a th:href="@{/productos}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/productos')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-box-seam"></i>Productos
+      </a>
+    </li>
+    <li sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')" class="nav-item">
+      <a th:href="@{/clientes}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/clientes')} ? ' active-link' : ''"
+         class="nav-link d-flex align-items-center gap-2">
+        <i class="bi bi-people"></i>Clientes
       </a>
     </li>
 
   </ul>
 
   <!-- Usuario logueado -->
-  <div class="p-3 border-top border-secondary small d-flex align-items-center">
-    <i class="bi bi-person-circle me-1"></i>
-    <span sec:authentication="name" class="flex-grow-1">usuario</span>
-    <form th:action="@{/logout}" method="post" style="margin:0; padding:0;">
-      <button type="submit" class="btn btn-sm btn-outline-danger ms-2" title="Cerrar sesión">
+  <div class="user-area p-3 d-flex align-items-center gap-2">
+    <div style="width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+      <i class="bi bi-person-fill" style="font-size:0.9rem;"></i>
+    </div>
+    <div class="flex-grow-1 overflow-hidden">
+      <div sec:authentication="name" class="fw-semibold text-truncate" style="font-size:0.85rem; color:#fff;"></div>
+      <div class="role-badge d-inline-block mt-1">
+        <span sec:authorize="hasRole('ADMIN')">Administrador</span>
+        <span sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')">Bodeguero</span>
+        <span sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')">Cajero</span>
+      </div>
+    </div>
+    <form th:action="@{/logout}" method="post" class="m-0 p-0">
+      <button type="submit" class="btn btn-sm p-1" title="Cerrar sesion"
+              style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; border-radius:6px;">
         <i class="bi bi-box-arrow-right"></i>
       </button>
     </form>
   </div>
+
 </nav>
 
 </body>
