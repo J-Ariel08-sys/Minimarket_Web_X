@@ -7,6 +7,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.Map;
+
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -15,51 +18,32 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired private CategoriaRepository categoriaRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
+    // Mapea nombres de roles legados al nombre estándar correcto
+    private static final Map<String, String> ROL_LEGADO = Map.of(
+        "Administrador", "ADMIN",    // rol antiguo sin empleados
+        "GERENTE",       "ADMIN",    // gerente pasa a tener acceso admin
+        "BODEGUERO",     "ALMACEN"   // bodeguero pasa a acceso almacen
+    );
+
     @Override
     public void run(String... args) {
 
-        // ===== Crear Roles si no existen (por nombre, no por count) =====
-        asegurarRol("ADMIN",   "Administrador con acceso total");
-        asegurarRol("CAJERO",  "Cajero del minimarket");
-        asegurarRol("ALMACEN", "Encargado de almacen");
+        // 1. Garantizar roles estándar
+        asegurarRolExacto("ADMIN",   "Administrador con acceso total");
+        asegurarRolExacto("CAJERO",  "Cajero del minimarket");
+        asegurarRolExacto("ALMACEN", "Encargado de almacen");
 
-        // ===== Crear/restablecer usuario Admin =====
-        Rol adminRol = rolRepository.findByNombre("ADMIN")
-            .orElseThrow(() -> new RuntimeException("ERROR: Rol ADMIN no encontrado"));
+        Rol adminRol   = rolRepository.findByNombreExacto("ADMIN").orElseThrow();
+        Rol cajeroRol  = rolRepository.findByNombreExacto("CAJERO").orElseThrow();
+        Rol almacenRol = rolRepository.findByNombreExacto("ALMACEN").orElseThrow();
 
-        var optAdmin = empleadoRepository.findByUsuario("admin");
-        if (optAdmin.isEmpty()) {
-            // No existe → crearlo
-            Empleado admin = new Empleado();
-            admin.setRol(adminRol);
-            admin.setNombre("Administrador");
-            admin.setApellido("Sistema");
-            admin.setCi("00000000");
-            admin.setEmail("admin@minimarket.com");
-            admin.setUsuario("admin");
-            admin.setPasswordHash(passwordEncoder.encode("admin123"));
-            admin.setActivo(true);
-            empleadoRepository.save(admin);
-            imprimirAdminCreado("CREADO");
-        } else {
-            // Existe → verificar que la contraseña es BCrypt; si no, resetearla
-            Empleado admin = optAdmin.get();
-            String hash = admin.getPasswordHash();
-            boolean esBcrypt = hash != null && hash.startsWith("$2");
-            boolean estaActivo = Boolean.TRUE.equals(admin.getActivo());
+        // 2. Crear o restablecer usuario admin
+        gestionarAdmin(adminRol);
 
-            if (!esBcrypt || !estaActivo) {
-                admin.setPasswordHash(passwordEncoder.encode("admin123"));
-                admin.setActivo(true);
-                admin.setRol(adminRol);
-                empleadoRepository.save(admin);
-                imprimirAdminCreado("RESTABLECIDO");
-            } else {
-                System.out.println(">> Admin OK. Usuario: admin / Contrasena: admin123");
-            }
-        }
+        // 3. Migrar empleados con roles/contraseñas legacy
+        migrarEmpleadosLegacy(adminRol, cajeroRol, almacenRol);
 
-        // ===== Categorías de ejemplo =====
+        // 4. Categorías de ejemplo si la tabla está vacía
         if (categoriaRepository.count() == 0) {
             crearCategoria("Bebidas",   "Gaseosas, jugos y agua");
             crearCategoria("Lacteos",   "Leche, yogur y queso");
@@ -70,14 +54,114 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private void asegurarRol(String nombre, String descripcion) {
-        if (rolRepository.findByNombre(nombre).isEmpty()) {
+    // ── Roles ────────────────────────────────────────────────────────────────
+
+    private void asegurarRolExacto(String nombre, String descripcion) {
+        if (rolRepository.findByNombreExacto(nombre).isEmpty()) {
             Rol rol = new Rol();
             rol.setNombre(nombre);
             rol.setDescripcion(descripcion);
             rolRepository.save(rol);
             System.out.println(">> Rol creado: " + nombre);
         }
+    }
+
+    // ── Admin ─────────────────────────────────────────────────────────────────
+
+    private void gestionarAdmin(Rol adminRol) {
+        var opt = empleadoRepository.findByUsuario("admin");
+        if (opt.isEmpty()) {
+            Empleado admin = new Empleado();
+            admin.setRol(adminRol);
+            admin.setNombre("Administrador");
+            admin.setApellido("Sistema");
+            admin.setCi("00000000");
+            admin.setEmail("admin@minimarket.com");
+            admin.setUsuario("admin");
+            admin.setPasswordHash(passwordEncoder.encode("admin123"));
+            admin.setActivo(true);
+            empleadoRepository.save(admin);
+            imprimirCredencial("ADMIN CREADO", "admin", "admin123");
+        } else {
+            Empleado admin = opt.get();
+            boolean changed = false;
+            if (!esBcrypt(admin.getPasswordHash())) {
+                admin.setPasswordHash(passwordEncoder.encode("admin123"));
+                changed = true;
+            }
+            if (!Boolean.TRUE.equals(admin.getActivo())) {
+                admin.setActivo(true);
+                changed = true;
+            }
+            if (!"ADMIN".equals(admin.getRol().getNombre())) {
+                admin.setRol(adminRol);
+                changed = true;
+            }
+            if (changed) {
+                empleadoRepository.save(admin);
+                imprimirCredencial("ADMIN RESTABLECIDO", "admin", "admin123");
+            } else {
+                System.out.println(">> Admin OK  |  usuario: admin  |  contrasena: admin123");
+            }
+        }
+    }
+
+    // ── Migración de empleados legacy ─────────────────────────────────────────
+
+    private void migrarEmpleadosLegacy(Rol adminRol, Rol cajeroRol, Rol almacenRol) {
+        List<Empleado> todos = empleadoRepository.findAll();
+        boolean hayMigraciones = false;
+
+        for (Empleado emp : todos) {
+            if ("admin".equals(emp.getUsuario())) continue; // ya gestionado arriba
+
+            Rol rolActual   = emp.getRol();
+            Rol rolCorrecto = rolCorrectoParaLegado(rolActual, adminRol, cajeroRol, almacenRol);
+            boolean changed = false;
+
+            // Corregir rol si es legado
+            if (!rolActual.getIdRol().equals(rolCorrecto.getIdRol())) {
+                System.out.println(">> Corrigiendo rol de '" + emp.getUsuario() + "': "
+                    + rolActual.getNombre() + " -> " + rolCorrecto.getNombre());
+                emp.setRol(rolCorrecto);
+                changed = true;
+            }
+
+            // Corregir contraseña si no es BCrypt
+            String passDefault = emp.getUsuario() + "123";
+            if (!esBcrypt(emp.getPasswordHash())) {
+                emp.setPasswordHash(passwordEncoder.encode(passDefault));
+                changed = true;
+                if (!hayMigraciones) {
+                    System.out.println("==============================================");
+                    System.out.println("  CREDENCIALES DE EMPLEADOS MIGRADOS");
+                    System.out.println("==============================================");
+                    hayMigraciones = true;
+                }
+                System.out.printf("  %-12s | rol: %-8s | pass: %s%n",
+                    emp.getUsuario(), rolCorrecto.getNombre(), passDefault);
+            }
+
+            if (changed) empleadoRepository.save(emp);
+        }
+        if (hayMigraciones) System.out.println("==============================================");
+    }
+
+    private Rol rolCorrectoParaLegado(Rol rol, Rol adminRol, Rol cajeroRol, Rol almacenRol) {
+        String target = ROL_LEGADO.get(rol.getNombre());
+        if (target == null) return rol; // ya es un rol estándar, dejarlo igual
+        return switch (target) {
+            case "ADMIN"   -> adminRol;
+            case "CAJERO"  -> cajeroRol;
+            case "ALMACEN" -> almacenRol;
+            default        -> rol;
+        };
+    }
+
+    // ── Utilidades ────────────────────────────────────────────────────────────
+
+    private boolean esBcrypt(String hash) {
+        return hash != null && hash.startsWith("$2");
     }
 
     private void crearCategoria(String nombre, String descripcion) {
@@ -87,11 +171,11 @@ public class DataInitializer implements CommandLineRunner {
         categoriaRepository.save(cat);
     }
 
-    private void imprimirAdminCreado(String accion) {
+    private void imprimirCredencial(String titulo, String usuario, String pass) {
         System.out.println("==============================================");
-        System.out.println("  ADMIN " + accion + " EXITOSAMENTE");
-        System.out.println("  Usuario   : admin");
-        System.out.println("  Contrasena: admin123");
+        System.out.println("  " + titulo);
+        System.out.printf("  Usuario   : %s%n", usuario);
+        System.out.printf("  Contrasena: %s%n", pass);
         System.out.println("==============================================");
     }
 }

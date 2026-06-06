@@ -28,7 +28,7 @@ public class Producto {
     @Column(name = "precio_venta", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioVenta;
 
-    @Column(name = "stock")
+    @Column(name = "stock_actual")
     private Integer stock = 0;
 
     @Column(name = "stock_minimo")

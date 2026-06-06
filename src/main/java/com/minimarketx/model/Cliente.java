@@ -27,10 +27,10 @@ public class Cliente {
     @Column(name = "telefono", length = 20)
     private String telefono;
 
-    @Column(name = "credito_disponible", precision = 10, scale = 2)
+    @Column(name = "credito_limit", precision = 10, scale = 2)
     private BigDecimal creditoDisponible = BigDecimal.ZERO;
 
-    @Column(name = "deuda_total", precision = 10, scale = 2)
+    @Column(name = "deuda_actual", precision = 10, scale = 2)
     private BigDecimal deudaTotal = BigDecimal.ZERO;
 
     @Column(name = "activo")

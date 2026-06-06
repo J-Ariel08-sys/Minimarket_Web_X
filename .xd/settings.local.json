@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Process -Id 25832)",
+      "PowerShell(Stop-Process -Id 25832 -Force)",
+      "PowerShell(netstat -ano)",
+      "Bash(taskkill /PID 25832 /F)",
+      "PowerShell(taskkill /PID 25832 /F)",
+      "Read(//c/xampp/mysql/data/**)",
+      "PowerShell(& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"SHOW DATABASES;\" 2>&1)",
+      "Bash(/c/xampp/mysql/bin/mysql.exe -u root -e \"SHOW DATABASES;\")"
+    ]
+  }
+}

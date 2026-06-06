@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(netstat -ano | findstr :3306; Get-Process | Where-Object {$_.Name -eq \"mysqld\"} | Select-Object Id, ProcessName, CPU)",
+      "Read(//c/xampp/mysql/bin/**)",
+      "Read(//c/xampp/**)",
+      "PowerShell(netstat -ano | findstr :3306; Get-Process | Where-Object {$_.Name -eq \"mysqld\"} | Select-Object Id, ProcessName)",
+      "PowerShell(New-Item -ItemType Directory \"C:\\\\xampp\\\\mysql\\\\data\")",
+      "PowerShell(& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql_install_db.exe\" --datadir=\"C:\\\\xampp\\\\mysql\\\\data\" --service=mysql --password= 2>&1)",
+      "PowerShell(Copy-Item \"C:\\\\xampp\\\\mysql\\\\data_old\\\\minimarketx\" \"C:\\\\xampp\\\\mysql\\\\data\\\\minimarketx\" -Recurse -Force)",
+      "Bash(.\\\\mysql.exe -u root -e \"SHOW DATABASES;\")",
+      "PowerShell(& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"USE minimarketgx; SHOW TABLES;\" 2>&1)",
+      "PowerShell(& \"C:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root minimarketgx -e \"DESCRIBE roles; DESCRIBE empleados; DESCRIBE productos; DESCRIBE ventas; DESCRIBE detalle_ventas;\" 2>&1)"
+    ],
+    "additionalDirectories": [
+      "C:\\xampp\\mysql\\data",
+      "C:\\Users\\jorge\\Desktop",
+      "C:\\xampp\\mysql\\bin",
+      "C:\\xampp\\mysql"
+    ]
+  }
+}
