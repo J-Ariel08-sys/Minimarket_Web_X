@@ -2,52 +2,172 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <title>Cliente - MiniMarket</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Cliente - MiniMarket GX</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
-  <style> body{background:#f0f2f5;} .main-content{margin-left:240px;padding:24px;} </style>
+  <style>
+    :root{
+      --gx-dark:#0d2f23;
+      --gx-green:#4f6f46;
+      --gx-cream:#d8c9a6;
+      --gx-brown:#8a653f;
+      --gx-choco:#522614;
+      --gx-bg:#f4efe3;
+      --gx-card:#fffaf0;
+      --gx-line:rgba(82,38,20,.14);
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at top right, rgba(79,111,70,.22), transparent 35%),
+        linear-gradient(135deg, #f8f2e4 0%, #efe3c7 52%, #e1cda8 100%);
+      min-height:100vh;
+      color:var(--gx-choco);
+    }
+    .main-content{margin-left:240px;padding:24px;}
+    .page-header{
+      background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));
+      border-radius:22px;
+      padding:18px 20px;
+      color:#fff;
+      box-shadow:0 16px 35px rgba(13,47,35,.22);
+      position:relative;
+      overflow:hidden;
+    }
+    .page-header::after{
+      content:"";
+      position:absolute;
+      width:180px;height:180px;
+      right:-60px;top:-70px;
+      border-radius:50%;
+      background:rgba(216,201,166,.18);
+    }
+    .btn-back{
+      width:42px;height:42px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.35);
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      text-decoration:none;
+    }
+    .btn-back:hover{background:var(--gx-cream);color:var(--gx-dark);}
+    .form-shell{
+      max-width:760px;
+      margin-top:22px;
+      background:rgba(255,250,240,.92);
+      border:1px solid var(--gx-line);
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:0 18px 45px rgba(82,38,20,.14);
+    }
+    .form-top{
+      background:linear-gradient(135deg, rgba(216,201,166,.55), rgba(79,111,70,.12));
+      padding:18px 22px;
+      border-bottom:1px solid var(--gx-line);
+    }
+    .icon-badge{
+      width:46px;height:46px;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--gx-dark);
+      color:var(--gx-cream);
+      font-size:1.25rem;
+      box-shadow:0 10px 22px rgba(13,47,35,.22);
+    }
+    .card-body{padding:24px;}
+    .form-label{color:var(--gx-choco);font-size:.88rem;}
+    .form-control{
+      border-radius:14px;
+      border:1px solid rgba(82,38,20,.18);
+      background:#fffdf7;
+      padding:.72rem .9rem;
+      color:var(--gx-choco);
+    }
+    .form-control:focus{
+      border-color:var(--gx-green);
+      box-shadow:0 0 0 .22rem rgba(79,111,70,.18);
+      background:#fff;
+    }
+    .input-hint{font-size:.76rem;color:rgba(82,38,20,.62);margin-top:.35rem;}
+    .btn-gx-primary{
+      background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));
+      color:#fff;
+      border:none;
+      border-radius:14px;
+      padding:.72rem 1.2rem;
+      box-shadow:0 12px 24px rgba(13,47,35,.22);
+    }
+    .btn-gx-primary:hover{background:linear-gradient(135deg,var(--gx-green),var(--gx-dark));color:#fff;transform:translateY(-1px);}
+    .btn-gx-outline{
+      color:var(--gx-choco);
+      border:1px solid rgba(82,38,20,.25);
+      background:#fffaf0;
+      border-radius:14px;
+      padding:.72rem 1.1rem;
+    }
+    .btn-gx-outline:hover{background:var(--gx-cream);border-color:var(--gx-brown);color:var(--gx-choco);}
+    @media(max-width:992px){.main-content{margin-left:0;padding:16px;}.page-header{border-radius:18px;}}
+  </style>
 </head>
 <body>
 <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 <div class="main-content">
 
-  <div class="d-flex align-items-center mb-4">
-    <a th:href="@{/clientes}" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
-    <h4 class="fw-bold mb-0"
-        th:text="${cliente.idCliente != null} ? 'Editar Cliente' : 'Nuevo Cliente'"></h4>
+  <div class="page-header d-flex align-items-center gap-3 mb-4">
+    <a th:href="@{/clientes}" class="btn-back"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h4 class="fw-bold mb-1" th:text="${cliente.idCliente != null} ? 'Editar Cliente' : 'Nuevo Cliente'"></h4>
+      <div style="font-size:.86rem;opacity:.82;">Registro y actualización de información de clientes</div>
+    </div>
   </div>
 
-  <div class="card border-0 shadow-sm" style="max-width:600px;">
-    <div class="card-body p-4">
+  <div class="form-shell">
+    <div class="form-top d-flex align-items-center gap-3">
+      <div class="icon-badge"><i class="bi bi-person-hearts"></i></div>
+      <div>
+        <div class="fw-bold">Datos del cliente</div>
+        <div style="font-size:.82rem;color:rgba(82,38,20,.68);">Completa los campos necesarios para guardar el registro.</div>
+      </div>
+    </div>
+
+    <div class="card-body">
       <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
         <input type="hidden" th:field="*{idCliente}"/>
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label fw-semibold">Nombre *</label>
-            <input type="text" th:field="*{nombre}" class="form-control" required/>
+            <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej. Jose" required/>
           </div>
           <div class="col-md-6">
             <label class="form-label fw-semibold">Apellido</label>
-            <input type="text" th:field="*{apellido}" class="form-control"/>
+            <input type="text" th:field="*{apellido}" class="form-control" placeholder="Ej. Apaza"/>
           </div>
           <div class="col-md-4">
             <label class="form-label fw-semibold">CI</label>
-            <input type="text" th:field="*{ci}" class="form-control"/>
+            <input type="text" th:field="*{ci}" class="form-control" placeholder="Documento"/>
           </div>
           <div class="col-md-4">
             <label class="form-label fw-semibold">Teléfono</label>
-            <input type="text" th:field="*{telefono}" class="form-control"/>
+            <input type="text" th:field="*{telefono}" class="form-control" placeholder="Celular"/>
           </div>
           <div class="col-md-4">
             <label class="form-label fw-semibold">Email</label>
-            <input type="email" th:field="*{email}" class="form-control"/>
+            <input type="email" th:field="*{email}" class="form-control" placeholder="correo@email.com"/>
           </div>
         </div>
-        <div class="mt-4 d-flex gap-2">
-          <button type="submit" class="btn btn-primary px-4">
+        <div class="input-hint"><i class="bi bi-info-circle me-1"></i>El campo nombre es obligatorio. Los demás datos ayudan al seguimiento de ventas y deudas.</div>
+        <div class="mt-4 d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn btn-gx-primary px-4">
             <i class="bi bi-save me-2"></i>Guardar
           </button>
-          <a th:href="@{/clientes}" class="btn btn-outline-secondary">Cancelar</a>
+          <a th:href="@{/clientes}" class="btn btn-gx-outline">Cancelar</a>
         </div>
       </form>
     </div>

@@ -6,27 +6,277 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
   <style>
-    body { background: #f0f2f5; }
-    .main-content { margin-left: 240px; padding: 24px; }
-    .carrito-total { background: linear-gradient(135deg, #1a1a2e, #0f3460); color: #fff; border-radius: 12px; }
-    .resultado-item { cursor: pointer; padding: 10px 14px; border-bottom: 1px solid #f0f0f0; transition: .15s; }
-    .resultado-item:hover { background: #e8f4fd; }
-    .resultado-item:last-child { border-bottom: none; }
-    #buscador-resultados {
-      position: absolute; z-index: 1000; width: 100%;
-      background: #fff; border: 1px solid #dee2e6;
-      border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
-      max-height: 280px; overflow-y: auto;
+    :root{
+      --gx-dark:#0A2D24;
+      --gx-green:#5E7752;
+      --gx-cream:#CFC2A6;
+      --gx-brown:#8D6B45;
+      --gx-coffee:#5A2B14;
     }
-  </style>
+
+    body{
+      background:
+        radial-gradient(circle at top left, rgba(207,194,166,.28), transparent 34%),
+        linear-gradient(135deg, rgba(94,119,82,.16), rgba(207,194,166,.20));
+      min-height:100vh;
+      color:var(--gx-dark);
+    }
+
+    .main-content{margin-left:240px;padding:24px;}
+
+    .page-title{
+      color:var(--gx-dark);
+      letter-spacing:.2px;
+    }
+
+    .gx-card{
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(94,119,82,.22)!important;
+      border-radius:18px;
+      box-shadow:0 14px 34px rgba(10,45,36,.12)!important;
+      overflow:hidden;
+    }
+
+    .gx-card-header{
+      background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));
+      color:var(--gx-cream);
+      border:0;
+      padding:1rem 1.25rem;
+      font-weight:700;
+    }
+
+    .gx-info-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(207,194,166,.22));
+      border:1px solid rgba(94,119,82,.22)!important;
+      border-radius:18px;
+      box-shadow:0 14px 34px rgba(10,45,36,.12)!important;
+    }
+
+    .gx-label{
+      color:var(--gx-green)!important;
+      font-size:.76rem;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      font-weight:800;
+      margin-bottom:.2rem;
+    }
+
+    .gx-value{
+      color:var(--gx-dark);
+      font-weight:700;
+      margin-bottom:.9rem;
+    }
+
+    .btn-gx-primary{
+      background:var(--gx-green);
+      border:1px solid var(--gx-green);
+      color:#fff;
+      border-radius:12px;
+      font-weight:700;
+      box-shadow:0 8px 18px rgba(94,119,82,.25);
+    }
+
+    .btn-gx-primary:hover{
+      background:var(--gx-brown);
+      border-color:var(--gx-brown);
+      color:#fff;
+      transform:translateY(-1px);
+    }
+
+    .btn-gx-outline{
+      background:transparent;
+      border:1px solid var(--gx-green);
+      color:var(--gx-dark);
+      border-radius:12px;
+      font-weight:700;
+    }
+
+    .btn-gx-outline:hover{
+      background:var(--gx-green);
+      color:#fff;
+      border-color:var(--gx-green);
+    }
+
+    .btn-gx-danger{
+      background:transparent;
+      border:1px solid var(--gx-coffee);
+      color:var(--gx-coffee);
+      border-radius:10px;
+      font-weight:700;
+    }
+
+    .btn-gx-danger:hover{
+      background:var(--gx-coffee);
+      color:#fff;
+      border-color:var(--gx-coffee);
+    }
+
+    .gx-total-box{
+      background:linear-gradient(135deg,var(--gx-coffee),var(--gx-brown));
+      border:1px solid rgba(207,194,166,.25);
+      border-radius:16px;
+      color:#fff;
+      padding:1rem;
+    }
+
+    .gx-total-text{
+      color:var(--gx-cream)!important;
+      font-weight:800;
+    }
+
+    .table{
+      --bs-table-hover-bg:rgba(207,194,166,.18);
+      color:var(--gx-dark);
+    }
+
+    .gx-thead th{
+      background:var(--gx-dark)!important;
+      color:var(--gx-cream)!important;
+      border-color:rgba(207,194,166,.18)!important;
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      padding:.9rem .75rem;
+    }
+
+    .table td{
+      border-color:rgba(94,119,82,.15);
+      padding:.85rem .75rem;
+    }
+
+    .text-gx-dark{color:var(--gx-dark)!important;}
+    .text-gx-green{color:var(--gx-green)!important;}
+    .text-gx-brown{color:var(--gx-brown)!important;}
+    .text-gx-cream{color:var(--gx-cream)!important;}
+    .text-gx-coffee{color:var(--gx-coffee)!important;}
+
+    .badge-gx{
+      background:var(--gx-green);
+      color:#fff;
+      border-radius:999px;
+      padding:.42rem .65rem;
+      font-weight:700;
+    }
+
+    .badge-gx-soft{
+      background:rgba(207,194,166,.55);
+      color:var(--gx-dark);
+      border:1px solid rgba(94,119,82,.25);
+      border-radius:999px;
+      padding:.42rem .65rem;
+      font-weight:700;
+    }
+
+    .badge-gx-danger{
+      background:var(--gx-coffee);
+      color:#fff;
+      border-radius:999px;
+      padding:.42rem .65rem;
+      font-weight:700;
+    }
+
+    .form-control,.form-select,.input-group-text{
+      border-color:rgba(94,119,82,.35);
+      border-radius:12px;
+    }
+
+    .input-group .form-control{border-radius:0 12px 12px 0;}
+    .input-group .input-group-text{border-radius:12px 0 0 12px;}
+
+    .form-control:focus,.form-select:focus{
+      border-color:var(--gx-green);
+      box-shadow:0 0 0 .2rem rgba(94,119,82,.18);
+    }
+
+    .alert{
+      border-radius:14px;
+      border:1px solid rgba(94,119,82,.22);
+    }
+
+    .alert-success{
+      background:rgba(207,194,166,.35);
+      color:var(--gx-dark);
+    }
+
+    .alert-danger{
+      background:rgba(90,43,20,.12);
+      color:var(--gx-coffee);
+    }
+
+    .carrito-total{
+      background:linear-gradient(135deg,var(--gx-dark),var(--gx-coffee));
+      color:#fff;
+      border-radius:18px;
+      border:1px solid rgba(207,194,166,.25);
+      box-shadow:0 14px 34px rgba(10,45,36,.16);
+    }
+
+    .resultado-item{
+      cursor:pointer;
+      padding:12px 14px;
+      border-bottom:1px solid rgba(94,119,82,.14);
+      transition:.18s ease;
+      color:var(--gx-dark);
+    }
+
+    .resultado-item:hover{
+      background:rgba(207,194,166,.30);
+    }
+
+    .resultado-item:last-child{border-bottom:none;}
+
+    #buscador-resultados{
+      position:absolute;
+      z-index:1000;
+      width:100%;
+      background:#fff;
+      border:1px solid rgba(94,119,82,.35);
+      border-radius:14px;
+      box-shadow:0 12px 28px rgba(10,45,36,.18);
+      max-height:280px;
+      overflow-y:auto;
+      margin-top:.35rem;
+    }
+
+    .cart-empty{
+      color:var(--gx-green);
+      background:rgba(207,194,166,.16);
+      border-radius:14px;
+    }
+
+    .qty-btn{
+      border-color:var(--gx-green)!important;
+      color:var(--gx-dark)!important;
+    }
+
+    .qty-btn:hover{
+      background:var(--gx-green)!important;
+      color:#fff!important;
+    }
+
+    .payment-card{
+      background:rgba(255,255,255,.90);
+      border:1px solid rgba(94,119,82,.22)!important;
+      border-radius:18px;
+      box-shadow:0 10px 26px rgba(10,45,36,.10)!important;
+    }
+
+    .form-check-input:checked{
+      background-color:var(--gx-green);
+      border-color:var(--gx-green);
+    }
+</style>
 </head>
 <body>
 <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 <div class="main-content">
 
   <div class="d-flex align-items-center mb-4">
-    <a th:href="@{/ventas}" class="btn btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
-    <h4 class="fw-bold mb-0"><i class="bi bi-cart-plus me-2 text-primary"></i>Nueva Venta</h4>
+    <a th:href="@{/ventas}" class="btn btn-gx-outline me-3"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h4 class="fw-bold mb-0 page-title"><i class="bi bi-cart-plus me-2 text-gx-green"></i>Nueva Venta</h4>
+      <div class="small text-gx-green">Busca productos, arma el carrito y registra la venta</div>
+    </div>
   </div>
 
   <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
@@ -36,28 +286,25 @@
 
   <div class="row g-3">
 
-    <!-- ===== Panel izquierdo: Buscador + Carrito ===== -->
     <div class="col-lg-7">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-0 fw-semibold pt-3 pb-2">
-          <i class="bi bi-search me-2 text-primary"></i>Buscar y agregar productos
+      <div class="card gx-card">
+        <div class="gx-card-header">
+          <i class="bi bi-search me-2"></i>Buscar y agregar productos
         </div>
         <div class="card-body">
 
-          <!-- Buscador -->
           <div class="position-relative mb-3">
             <div class="input-group">
-              <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+              <span class="input-group-text bg-white"><i class="bi bi-search text-gx-green"></i></span>
               <input type="text" id="buscador" class="form-control border-start-0"
                      placeholder="Escribe el nombre del producto..." autocomplete="off"/>
             </div>
             <div id="buscador-resultados" class="d-none"></div>
           </div>
 
-          <!-- Tabla del carrito -->
           <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
-              <thead class="table-light">
+              <thead class="gx-thead">
                 <tr>
                   <th>Producto</th>
                   <th class="text-center" style="width:130px">Cantidad</th>
@@ -68,8 +315,8 @@
               </thead>
               <tbody id="carrito-body">
                 <tr id="fila-vacia">
-                  <td colspan="5" class="text-center text-muted py-5">
-                    <i class="bi bi-cart3 fs-2 d-block mb-2 opacity-50"></i>
+                  <td colspan="5" class="text-center py-5 cart-empty">
+                    <i class="bi bi-cart3 fs-2 d-block mb-2 opacity-75"></i>
                     Busca productos arriba para agregarlos
                   </td>
                 </tr>
@@ -81,11 +328,9 @@
       </div>
     </div>
 
-    <!-- ===== Panel derecho: Pago ===== -->
     <div class="col-lg-5">
       <form th:action="@{/ventas/registrar}" method="post" id="form-venta">
 
-        <!-- Resumen de totales -->
         <div class="carrito-total p-4 mb-3">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="opacity-75 small">Subtotal:</span>
@@ -94,21 +339,20 @@
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="opacity-75 small">Descuento (Bs):</span>
             <input type="number" name="descuento" id="descuento"
-                   class="form-control form-control-sm text-end bg-transparent text-white border-secondary"
+                   class="form-control form-control-sm text-end bg-transparent text-gx-cream"
                    style="width:110px" value="0" min="0" step="0.50"
                    oninput="actualizarTotal()"/>
           </div>
-          <hr class="border-secondary my-2"/>
+          <hr style="border-color:rgba(207,194,166,.35);" class="my-2"/>
           <div class="d-flex justify-content-between align-items-center">
             <span class="fs-5 fw-bold">TOTAL:</span>
-            <span id="display-total" class="fs-2 fw-bold text-warning">Bs 0.00</span>
+            <span id="display-total" class="fs-2 fw-bold gx-total-text">Bs 0.00</span>
           </div>
         </div>
 
-        <!-- Cliente (opcional) -->
-        <div class="card border-0 shadow-sm p-3 mb-3">
-          <label class="form-label fw-semibold small mb-1">
-            <i class="bi bi-person me-1"></i>Cliente <span class="text-muted fw-normal">(opcional)</span>
+        <div class="card payment-card p-3 mb-3">
+          <label class="form-label fw-semibold small mb-1 text-gx-dark">
+            <i class="bi bi-person me-1 text-gx-green"></i>Cliente <span class="text-gx-green fw-normal">(opcional)</span>
           </label>
           <select name="idCliente" class="form-select form-select-sm">
             <option value="">-- Cliente general --</option>
@@ -118,41 +362,39 @@
           </select>
         </div>
 
-        <!-- Método de pago -->
-        <div class="card border-0 shadow-sm p-3 mb-3">
-          <label class="form-label fw-semibold small mb-2">
-            <i class="bi bi-credit-card me-1"></i>Método de pago
+        <div class="card payment-card p-3 mb-3">
+          <label class="form-label fw-semibold small mb-2 text-gx-dark">
+            <i class="bi bi-credit-card me-1 text-gx-green"></i>Método de pago
           </label>
-          <div class="d-flex gap-3">
+          <div class="d-flex gap-3 flex-wrap">
             <div class="form-check">
               <input class="form-check-input" type="radio" name="metodoPago"
                      value="EFECTIVO" id="pago-ef" checked/>
               <label class="form-check-label" for="pago-ef">
-                <i class="bi bi-cash me-1 text-success"></i>Efectivo
+                <i class="bi bi-cash me-1 text-gx-green"></i>Efectivo
               </label>
             </div>
             <div class="form-check">
               <input class="form-check-input" type="radio" name="metodoPago"
                      value="TARJETA" id="pago-tar"/>
               <label class="form-check-label" for="pago-tar">
-                <i class="bi bi-credit-card me-1 text-primary"></i>Tarjeta
+                <i class="bi bi-credit-card me-1 text-gx-brown"></i>Tarjeta
               </label>
             </div>
             <div class="form-check">
               <input class="form-check-input" type="radio" name="metodoPago"
                      value="TRANSFERENCIA" id="pago-trf"/>
               <label class="form-check-label" for="pago-trf">
-                <i class="bi bi-phone me-1 text-info"></i>Transf.
+                <i class="bi bi-phone me-1 text-gx-coffee"></i>Transf.
               </label>
             </div>
           </div>
         </div>
 
-        <!-- Campos ocultos (se llenan antes de enviar) -->
         <div id="campos-ocultos"></div>
 
         <button type="button" onclick="confirmarVenta()"
-                class="btn btn-success w-100 btn-lg fw-bold py-3">
+                class="btn btn-gx-primary w-100 btn-lg fw-bold py-3">
           <i class="bi bi-check-circle me-2"></i>Registrar Venta
         </button>
 
@@ -199,14 +441,14 @@
         const div = document.createElement('div');
         div.className = 'resultado-item d-flex justify-content-between align-items-center';
         const stockBadge = p.stock <= 0
-          ? `<span class="badge bg-danger ms-1">Sin stock</span>`
-          : `<span class="badge bg-success ms-1">Stock: ${p.stock}</span>`;
+          ? `<span class="badge badge-gx-danger ms-1">Sin stock</span>`
+          : `<span class="badge badge-gx ms-1">Stock: ${p.stock}</span>`;
         div.innerHTML = `
           <div>
             <span class="fw-semibold">${p.nombre}</span>
             ${stockBadge}
           </div>
-          <span class="text-success fw-bold ms-3">Bs ${parseFloat(p.precioVenta || 0).toFixed(2)}</span>`;
+          <span class="text-gx-green fw-bold ms-3">Bs ${parseFloat(p.precioVenta || 0).toFixed(2)}</span>`;
         div.onclick = () => {
           if (p.stock <= 0) { alert('Este producto no tiene stock disponible.'); return; }
           agregarAlCarrito(p);
@@ -269,7 +511,7 @@
 
     if (!ids.length) {
       tbody.innerHTML = `<tr id="fila-vacia">
-        <td colspan="5" class="text-center text-muted py-5">
+        <td colspan="5" class="text-center py-5 cart-empty">
           <i class="bi bi-cart3 fs-2 d-block mb-2 opacity-50"></i>
           Busca productos arriba para agregarlos
         </td></tr>`;
@@ -288,17 +530,17 @@
         </td>
         <td class="text-center">
           <div class="input-group input-group-sm justify-content-center" style="width:110px; margin:auto">
-            <button type="button" class="btn btn-outline-secondary"
+            <button type="button" class="btn btn-outline-secondary qty-btn"
                     onclick="cambiarCantidad(${id}, -1)">−</button>
             <span class="input-group-text fw-bold">${item.cantidad}</span>
-            <button type="button" class="btn btn-outline-secondary"
+            <button type="button" class="btn btn-outline-secondary qty-btn"
                     onclick="cambiarCantidad(${id}, 1)">+</button>
           </div>
         </td>
         <td class="text-end text-muted small">Bs ${precio.toFixed(2)}</td>
-        <td class="text-end fw-bold text-success">Bs ${sub}</td>
+        <td class="text-end fw-bold text-gx-green">Bs ${sub}</td>
         <td>
-          <button type="button" class="btn btn-sm btn-outline-danger"
+          <button type="button" class="btn btn-sm btn-gx-danger"
                   onclick="quitarItem(${id})" title="Quitar">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -340,5 +582,6 @@
     document.getElementById('form-venta').submit();
   }
 </script>
+
 </body>
 </html>

@@ -4,19 +4,66 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Dashboard - MiniMarket</title>
+  <title>Dashboard - Minimarket GX</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    body { background: #f0f2f5; margin: 0; }
-    .main-content { margin-left: 240px; padding: 0; min-height: 100vh; }
+    :root {
+      --gx-dark: #102f22;
+      --gx-green: #506f49;
+      --gx-sage: #8aa37a;
+      --gx-cream: #d7c7a4;
+      --gx-brown: #8b623a;
+      --gx-coffee: #4b2414;
+      --gx-bg: #f5efe2;
+      --gx-card: rgba(255, 250, 239, 0.96);
+      --gx-border: rgba(75, 36, 20, 0.13);
+      --gx-shadow: 0 14px 34px rgba(16, 47, 34, 0.12);
+      --gx-shadow-soft: 0 8px 22px rgba(75, 36, 20, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--gx-coffee);
+      background:
+        radial-gradient(circle at top left, rgba(80,111,73,0.22), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(139,98,58,0.24), transparent 30%),
+        linear-gradient(135deg, #102f22 0%, #506f49 31%, #d7c7a4 62%, #8b623a 83%, #4b2414 100%);
+      background-attachment: fixed;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.72), transparent);
+      z-index: 0;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 1;
+      margin-left: 240px;
+      padding: 0;
+      min-height: 100vh;
+    }
 
     /* Top header */
     .top-header {
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 0.5rem 1rem;
+      background: rgba(16, 47, 34, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(215,199,164,0.23);
+      padding: 0.65rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -24,135 +71,274 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      box-shadow: 0 8px 22px rgba(16,47,34,0.18);
     }
+
+    .top-header::before {
+      content: "Minimarket GX";
+      margin-right: auto;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gx-cream);
+    }
+
+    .top-header .text-muted { color: rgba(215,199,164,0.78) !important; }
+
     .user-chip {
-      display: flex; align-items: center; gap: 0.5rem;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 0.3rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(215,199,164,0.13);
+      border: 1px solid rgba(215,199,164,0.26);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem 0.35rem 0.4rem;
       cursor: pointer;
+      transition: all 0.22s ease;
     }
+
+    .user-chip:hover {
+      background: rgba(215,199,164,0.21);
+      transform: translateY(-1px);
+    }
+
     .user-avatar {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 0.75rem; font-weight: 600;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gx-cream), var(--gx-brown));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gx-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.18);
     }
-    .user-chip-name { font-size: 0.83rem; font-weight: 500; color: #374151; }
-    .user-chip-role { font-size: 0.72rem; color: #9ca3af; }
+
+    .user-chip-name { font-size: 0.84rem; font-weight: 700; color: #fff7e6; }
+    .user-chip-role { font-size: 0.72rem; color: rgba(215,199,164,0.82); }
 
     /* Page body padding */
-    .page-body { padding: 1rem; overflow-x: hidden; }
+    .page-body {
+      padding: 1.25rem;
+      overflow-x: hidden;
+    }
 
-    /* Stat cards - COMPACT */
+    .page-body > .d-flex:first-child {
+      background: linear-gradient(135deg, rgba(16,47,34,0.93), rgba(80,111,73,0.88));
+      color: #fff7e6;
+      border: 1px solid rgba(215,199,164,0.24);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--gx-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-body > .d-flex:first-child::after {
+      content: "🛒";
+      position: absolute;
+      right: 1.2rem;
+      bottom: -0.65rem;
+      font-size: 4.8rem;
+      opacity: 0.12;
+      transform: rotate(-10deg);
+    }
+
+    .page-body h5 { color: #fff7e6; font-size: 1.25rem; }
+    .page-body > .d-flex:first-child .text-muted { color: rgba(215,199,164,0.86) !important; }
+
+    /* Stat cards */
     .stat-card {
-      border-radius: 10px;
-      border: none;
-      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      border-radius: 16px;
+      border: 1px solid var(--gx-border);
+      box-shadow: var(--gx-shadow-soft);
       padding: 1rem;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      background: #fff;
+      gap: 0.78rem;
+      background: var(--gx-card);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--gx-dark), var(--gx-green), var(--gx-brown));
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 17px 38px rgba(16,47,34,0.16);
+      border-color: rgba(80,111,73,0.35);
+    }
+
     .stat-icon {
-      width: 42px; height: 42px;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
       flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.38), 0 8px 16px rgba(16,47,34,0.10);
     }
-    .stat-label { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.1rem; }
-    .stat-value { font-size: 1.2rem; font-weight: 700; color: #111827; line-height: 1; }
-    .stat-sub { font-size: 0.7rem; margin-top: 0.2rem; }
+
+    .stat-label { font-size: 0.75rem; color: rgba(75,36,20,0.68); margin-bottom: 0.12rem; font-weight: 700; text-transform: uppercase; letter-spacing: .035em; }
+    .stat-value { font-size: 1.22rem; font-weight: 800; color: var(--gx-dark); line-height: 1; }
+    .stat-sub { font-size: 0.72rem; margin-top: 0.22rem; }
 
     /* Chart cards */
     .chart-card {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+      background: var(--gx-card);
+      border: 1px solid var(--gx-border);
+      border-radius: 18px;
+      box-shadow: var(--gx-shadow-soft);
       padding: 1.25rem;
     }
-    .card-title-sm { font-size: 0.9rem; font-weight: 600; color: #111827; }
+
+    .card-title-sm { font-size: 0.92rem; font-weight: 800; color: var(--gx-dark); }
 
     /* Table card */
     .table-card {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+      background: var(--gx-card);
+      border: 1px solid var(--gx-border);
+      border-radius: 18px;
+      box-shadow: var(--gx-shadow-soft);
       overflow: hidden;
     }
+
     .table-card .card-hdr {
-      padding: 1rem 1.25rem 0.75rem;
-      border-bottom: 1px solid #f3f4f6;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #111827;
+      padding: 1rem 1.25rem 0.82rem;
+      border-bottom: 1px solid rgba(75,36,20,0.10);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gx-dark);
+      background: linear-gradient(90deg, rgba(215,199,164,0.34), rgba(255,250,239,0.10));
     }
+
+    .table { --bs-table-bg: transparent; --bs-table-hover-bg: rgba(80,111,73,0.08); color: var(--gx-coffee); }
+    .table-light { --bs-table-bg: rgba(215,199,164,0.36); --bs-table-color: var(--gx-dark); }
+    .badge.bg-light { background: rgba(215,199,164,0.45) !important; color: var(--gx-coffee) !important; border-color: rgba(75,36,20,0.14) !important; }
 
     /* Activity item */
     .activity-item {
       display: flex;
       align-items: flex-start;
       gap: 0.75rem;
-      padding: 0.65rem 1.25rem;
-      border-bottom: 1px solid #f9fafb;
+      padding: 0.72rem 1.25rem;
+      border-bottom: 1px solid rgba(75,36,20,0.07);
     }
     .activity-item:last-child { border-bottom: none; }
     .activity-avatar {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: #ede9fe;
-      display: flex; align-items: center; justify-content: center;
-      color: #7c3aed; font-size: 0.8rem; flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(80,111,73,0.18), rgba(215,199,164,0.65));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gx-dark);
+      font-size: 0.86rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(80,111,73,0.20);
     }
 
     /* Progress bar custom */
-    .progress { height: 6px; border-radius: 4px; }
+    .progress { height: 7px; border-radius: 999px; background: rgba(75,36,20,0.11); overflow: hidden; }
+    .progress-bar { border-radius: 999px; }
 
     /* CAJERO: big CTA button */
     .cta-nueva-venta {
-      background: linear-gradient(135deg, #ea580c, #c2410c);
-      border-radius: 16px;
-      padding: 2.5rem;
+      background:
+        radial-gradient(circle at top left, rgba(215,199,164,0.36), transparent 42%),
+        linear-gradient(135deg, var(--gx-dark), var(--gx-green) 58%, var(--gx-brown));
+      border-radius: 22px;
+      padding: 2.6rem;
       text-align: center;
-      color: #fff;
+      color: #fff7e6;
       cursor: pointer;
       text-decoration: none;
       display: block;
       transition: all 0.25s;
-      box-shadow: 0 8px 24px rgba(234,88,12,0.35);
+      box-shadow: 0 16px 32px rgba(16,47,34,0.30);
+      border: 1px solid rgba(215,199,164,0.26);
+      position: relative;
+      overflow: hidden;
     }
-    .cta-nueva-venta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(234,88,12,0.45);
-      color: #fff;
-    }
-    .cta-icon-circle {
-      width: 80px; height: 80px;
-      background: rgba(255,255,255,0.2);
+
+    .cta-nueva-venta::after {
+      content: "";
+      position: absolute;
+      inset: auto -30% -45% auto;
+      width: 180px;
+      height: 180px;
       border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
+      background: rgba(215,199,164,0.13);
+    }
+
+    .cta-nueva-venta:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 42px rgba(16,47,34,0.38);
+      color: #fff7e6;
+    }
+
+    .cta-icon-circle {
+      width: 84px;
+      height: 84px;
+      background: rgba(215,199,164,0.22);
+      border: 1px solid rgba(215,199,164,0.35);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin: 0 auto 1rem;
-      font-size: 2.2rem;
+      font-size: 2.25rem;
+      box-shadow: inset 0 0 22px rgba(255,255,255,0.12);
     }
 
     /* ALMACEN stock alerts */
     .stock-alert-urgent {
-      background: #fff5f5;
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
+      background: rgba(255,245,245,0.78);
+      border: 1px solid rgba(220,38,38,0.24);
+      border-left: 5px solid #b91c1c;
+      border-radius: 12px;
+      padding: 0.78rem 1rem;
     }
+
     .stock-alert-warn {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
+      background: rgba(215,199,164,0.36);
+      border: 1px solid rgba(139,98,58,0.26);
+      border-left: 5px solid var(--gx-brown);
+      border-radius: 12px;
+      padding: 0.78rem 1rem;
     }
 
     /* Top products progress bar colors */
-    .top-bar { height: 8px; border-radius: 4px; background: #6366f1; }
+    .top-bar { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--gx-green), var(--gx-brown)); }
+
+    .text-primary, .text-info { color: var(--gx-green) !important; }
+    .text-warning { color: var(--gx-brown) !important; }
+    .text-success { color: #2f6b3f !important; }
+    .text-danger { color: #9f2d20 !important; }
+    .text-muted { color: rgba(75,36,20,0.62) !important; }
+    .btn-outline-secondary { border-color: rgba(75,36,20,0.28); color: var(--gx-coffee); }
+    .btn-outline-secondary:hover { background: var(--gx-dark); border-color: var(--gx-dark); color: #fff7e6; }
+
+    @media (max-width: 991px) {
+      .main-content { margin-left: 0; }
+      .page-body { padding: 1rem; }
+      .top-header::before { content: "GX"; }
+    }
   </style>
 </head>
 <body>
@@ -222,8 +408,8 @@
       <div class="row g-2 mb-4">
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#ede9fe;">
-              <i class="bi bi-cash-stack" style="color:#7c3aed;"></i>
+            <div class="stat-icon" style="background:rgba(215,199,164,0.55);">
+              <i class="bi bi-cash-stack" style="color:#102f22;"></i>
             </div>
             <div>
               <div class="stat-label">Ventas Hoy</div>
@@ -234,8 +420,8 @@
         </div>
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#dbeafe;">
-              <i class="bi bi-graph-up-arrow" style="color:#2563eb;"></i>
+            <div class="stat-icon" style="background:rgba(80,111,73,0.16);">
+              <i class="bi bi-graph-up-arrow" style="color:#506f49;"></i>
             </div>
             <div>
               <div class="stat-label">Ventas del Mes</div>
@@ -246,8 +432,8 @@
         </div>
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#dcfce7;">
-              <i class="bi bi-box-seam" style="color:#16a34a;"></i>
+            <div class="stat-icon" style="background:rgba(80,111,73,0.22);">
+              <i class="bi bi-box-seam" style="color:#2f6b3f;"></i>
             </div>
             <div>
               <div class="stat-label">Productos</div>
@@ -258,8 +444,8 @@
         </div>
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#e0f2fe;">
-              <i class="bi bi-people" style="color:#0284c7;"></i>
+            <div class="stat-icon" style="background:rgba(215,199,164,0.45);">
+              <i class="bi bi-people" style="color:#8b623a;"></i>
             </div>
             <div>
               <div class="stat-label">Clientes</div>
@@ -270,13 +456,13 @@
         </div>
         <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card" th:classappend="${stockBajo.size() > 0} ? 'border border-danger border-opacity-25' : ''">
-            <div class="stat-icon" th:style="${stockBajo.size() > 0} ? 'background:#fee2e2;' : 'background:#dcfce7;'">
-              <i class="bi bi-exclamation-triangle" th:style="${stockBajo.size() > 0} ? 'color:#dc2626;' : 'color:#16a34a;'"></i>
+            <div class="stat-icon" th:style="${stockBajo.size() > 0} ? 'background:rgba(255,235,225,0.75);' : 'background:rgba(80,111,73,0.22);'">
+              <i class="bi bi-exclamation-triangle" th:style="${stockBajo.size() > 0} ? 'color:#9f2d20;' : 'color:#2f6b3f;'"></i>
             </div>
             <div>
               <div class="stat-label">Stock Bajo</div>
               <div class="stat-value" th:text="${stockBajo.size()}"
-                   th:style="${stockBajo.size() > 0} ? 'color:#dc2626;' : ''">0</div>
+                   th:style="${stockBajo.size() > 0} ? 'color:#9f2d20;' : ''">0</div>
               <div class="stat-sub text-danger" th:if="${stockBajo.size() > 0}">productos criticos</div>
               <div class="stat-sub text-success" th:unless="${stockBajo.size() > 0}">todo OK</div>
             </div>
@@ -302,11 +488,11 @@
             </div>
             <canvas id="donutChart" height="130"></canvas>
             <div class="d-flex flex-wrap gap-2 mt-3 justify-content-center">
-              <span class="badge rounded-pill" style="background:#6366f1; font-size:0.73rem;">Abarrotes</span>
-              <span class="badge rounded-pill" style="background:#0ea5e9; font-size:0.73rem;">Bebidas</span>
-              <span class="badge rounded-pill" style="background:#22c55e; font-size:0.73rem;">Lacteos</span>
-              <span class="badge rounded-pill" style="background:#f59e0b; font-size:0.73rem;">Limpieza</span>
-              <span class="badge rounded-pill" style="background:#ec4899; font-size:0.73rem;">Snacks</span>
+              <span class="badge rounded-pill" style="background:#506f49; font-size:0.73rem;">Abarrotes</span>
+              <span class="badge rounded-pill" style="background:#8aa37a; font-size:0.73rem;">Bebidas</span>
+              <span class="badge rounded-pill" style="background:#2f6b3f; font-size:0.73rem;">Lacteos</span>
+              <span class="badge rounded-pill" style="background:#8b623a; font-size:0.73rem;">Limpieza</span>
+              <span class="badge rounded-pill" style="background:#4b2414; font-size:0.73rem;">Snacks</span>
             </div>
           </div>
         </div>
@@ -327,7 +513,7 @@
                 <i class="bi bi-receipt"></i>
               </div>
               <div class="flex-grow-1">
-                <div style="font-size:0.84rem; color:#374151;">
+                <div style="font-size:0.84rem; color:#4b2414;">
                   <span th:text="${v.empleado != null ? v.empleado.nombre : 'Sistema'}">Empleado</span>
                   realizo una venta por
                   <strong>Bs <span th:text="${#numbers.formatDecimal(v.total,1,2)}">0</span></strong>
@@ -348,7 +534,7 @@
             </div>
             <div class="px-3 py-2" th:each="p, stat : ${topProductos}">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <div style="font-size:0.84rem; color:#374151;">
+                <div style="font-size:0.84rem; color:#4b2414;">
                   <span class="fw-semibold text-muted me-2" th:text="${stat.count}">1</span>
                   <span th:text="${p[0]}">Producto</span>
                 </div>
@@ -375,8 +561,8 @@
       <div class="row g-2 mb-4">
         <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#dbeafe;">
-              <i class="bi bi-box-seam" style="color:#2563eb;"></i>
+            <div class="stat-icon" style="background:rgba(80,111,73,0.16);">
+              <i class="bi bi-box-seam" style="color:#506f49;"></i>
             </div>
             <div>
               <div class="stat-label">Productos Totales</div>
@@ -387,8 +573,8 @@
         </div>
         <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#fee2e2;">
-              <i class="bi bi-exclamation-triangle" style="color:#dc2626;"></i>
+            <div class="stat-icon" style="background:rgba(255,235,225,0.75);">
+              <i class="bi bi-exclamation-triangle" style="color:#9f2d20;"></i>
             </div>
             <div>
               <div class="stat-label">Stock Bajo</div>
@@ -399,8 +585,8 @@
         </div>
         <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#fef3c7;">
-              <i class="bi bi-slash-circle" style="color:#d97706;"></i>
+            <div class="stat-icon" style="background:rgba(215,199,164,0.55);">
+              <i class="bi bi-slash-circle" style="color:#8b623a;"></i>
             </div>
             <div>
               <div class="stat-label">Agotados</div>
@@ -411,8 +597,8 @@
         </div>
         <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
-            <div class="stat-icon" style="background:#dcfce7;">
-              <i class="bi bi-truck" style="color:#16a34a;"></i>
+            <div class="stat-icon" style="background:rgba(80,111,73,0.22);">
+              <i class="bi bi-truck" style="color:#2f6b3f;"></i>
             </div>
             <div>
               <div class="stat-label">Clientes</div>
@@ -437,8 +623,8 @@
             <div class="px-3 py-3">
               <div th:each="p : ${stockBajo}" class="mb-3">
                 <div class="d-flex justify-content-between mb-1">
-                  <span style="font-size:0.84rem; color:#374151;" th:text="${p.nombre}">Producto</span>
-                  <span style="font-size:0.78rem; color:#6b7280;">
+                  <span style="font-size:0.84rem; color:#4b2414;" th:text="${p.nombre}">Producto</span>
+                  <span style="font-size:0.78rem; color:rgba(75,36,20,0.62);">
                     Stock: <strong th:text="${p.stock}">0</strong> / Min: <span th:text="${p.stockMinimo}">0</span>
                   </span>
                 </div>
@@ -471,10 +657,10 @@
                    th:class="${p.stock <= 0} ? 'stock-alert-urgent' : 'stock-alert-warn'">
                 <div class="d-flex align-items-center gap-2">
                   <i class="bi bi-exclamation-triangle-fill"
-                     th:style="${p.stock <= 0} ? 'color:#dc2626;' : 'color:#d97706;'"></i>
+                     th:style="${p.stock <= 0} ? 'color:#9f2d20;' : 'color:#8b623a;'"></i>
                   <div class="flex-grow-1">
                     <div style="font-size:0.85rem; font-weight:600;" th:text="${p.nombre}">Producto</div>
-                    <div style="font-size:0.76rem;" th:style="${p.stock <= 0} ? 'color:#dc2626;' : 'color:#92400e;'">
+                    <div style="font-size:0.76rem;" th:style="${p.stock <= 0} ? 'color:#9f2d20;' : 'color:#4b2414;'">
                       Stock actual:
                       <strong th:text="${p.stock}">0</strong>
                       — minimo:
@@ -482,7 +668,7 @@
                     </div>
                   </div>
                   <a th:href="@{/compras/nueva}" class="btn btn-sm py-0 px-2"
-                     th:style="${p.stock <= 0} ? 'background:#fee2e2; color:#dc2626; border:1px solid #fecaca;' : 'background:#fef3c7; color:#d97706; border:1px solid #fde68a;'"
+                     th:style="${p.stock <= 0} ? 'background:rgba(255,235,225,0.75); color:#9f2d20; border:1px solid rgba(159,45,32,0.25);' : 'background:rgba(215,199,164,0.55); color:#8b623a; border:1px solid rgba(139,98,58,0.25);'"
                      style="font-size:0.78rem; border-radius:6px;">
                     <i class="bi bi-truck"></i>
                   </a>
@@ -516,8 +702,8 @@
           <div class="row g-3 h-100">
             <div class="col-6">
               <div class="stat-card flex-column align-items-start gap-1" style="height:100%;">
-                <div class="stat-icon" style="background:#fff7ed;">
-                  <i class="bi bi-receipt" style="color:#ea580c;"></i>
+                <div class="stat-icon" style="background:rgba(215,199,164,0.52);">
+                  <i class="bi bi-receipt" style="color:#8b623a;"></i>
                 </div>
                 <div class="stat-label mt-2">Ventas del Turno</div>
                 <div class="stat-value" th:text="${cantVentasHoy}">0</div>
@@ -526,8 +712,8 @@
             </div>
             <div class="col-6">
               <div class="stat-card flex-column align-items-start gap-1" style="height:100%;">
-                <div class="stat-icon" style="background:#f0fdf4;">
-                  <i class="bi bi-cash" style="color:#16a34a;"></i>
+                <div class="stat-icon" style="background:rgba(80,111,73,0.14);">
+                  <i class="bi bi-cash" style="color:#2f6b3f;"></i>
                 </div>
                 <div class="stat-label mt-2">Monto Total</div>
                 <div class="stat-value" style="font-size:1.1rem;">
@@ -549,15 +735,15 @@
                     </div>
                   </div>
                   <div class="text-end">
-                    <div style="font-size:1.4rem; font-weight:700; color:#ea580c;"
+                    <div style="font-size:1.4rem; font-weight:700; color:#8b623a;"
                          th:text="${metaDiaProgress} + '%'">0%</div>
                     <div class="stat-sub text-muted">completado</div>
                   </div>
                 </div>
                 <div class="progress w-100">
                   <div class="progress-bar" role="progressbar"
-                       style="background: linear-gradient(90deg, #ea580c, #f97316);"
-                       th:style="|width: ${metaDiaProgress}%; background: linear-gradient(90deg, #ea580c, #f97316);|"
+                       style="background: linear-gradient(90deg, #8b623a, #d7c7a4);"
+                       th:style="|width: ${metaDiaProgress}%; background: linear-gradient(90deg, #8b623a, #d7c7a4);|"
                        th:attr="aria-valuenow=${metaDiaProgress}"
                        aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
@@ -594,7 +780,7 @@
                   <span class="badge bg-light text-dark border" style="font-size:0.75rem;"
                         th:text="${v.metodoPago}">EFECTIVO</span>
                 </td>
-                <td class="text-end fw-semibold" style="font-size:0.84rem; color:#16a34a;">
+                <td class="text-end fw-semibold" style="font-size:0.84rem; color:#2f6b3f;">
                   Bs <span th:text="${#numbers.formatDecimal(v.total,1,2)}">0.00</span>
                 </td>
               </tr>
@@ -647,8 +833,8 @@
         datasets: [{
           label: 'Ventas (Bs)',
           data: values,
-          borderColor: '#6366f1',
-          backgroundColor: 'rgba(99,102,241,0.08)',
+          borderColor: '#506f49',
+          backgroundColor: 'rgba(80,111,73,0.13)',
           borderWidth: 2,
           pointRadius: 2,
           pointHoverRadius: 5,
@@ -661,7 +847,7 @@
         plugins: { legend: { display: false } },
         scales: {
           x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 8 } },
-          y: { grid: { color: '#f3f4f6' }, ticks: { font: { size: 10 }, callback: v => 'Bs ' + v } }
+          y: { grid: { color: 'rgba(75,36,20,0.10)' }, ticks: { font: { size: 10 }, callback: v => 'Bs ' + v } }
         }
       }
     });
@@ -674,7 +860,7 @@
         labels: ['Abarrotes', 'Bebidas', 'Lacteos', 'Limpieza', 'Snacks'],
         datasets: [{
           data: [35, 25, 20, 12, 8],
-          backgroundColor: ['#6366f1','#0ea5e9','#22c55e','#f59e0b','#ec4899'],
+          backgroundColor: ['#102f22','#506f49','#8aa37a','#d7c7a4','#8b623a'],
           borderWidth: 0,
           hoverOffset: 8
         }]

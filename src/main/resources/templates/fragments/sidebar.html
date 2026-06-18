@@ -4,157 +4,363 @@
 <body>
 
 <nav th:fragment="sidebar" id="sidebar"
-     class="d-flex flex-column text-white"
-     style="width:240px; height:100vh; position:fixed; top:0; left:0; z-index:100; overflow:hidden;">
+     class="d-flex flex-column"
+     style="width:240px;height:100vh;position:fixed;top:0;left:0;z-index:100;overflow:hidden;">
 
   <style>
-    #sidebar { background: #0f172a; }
-    #sidebar .nav-link { color: rgba(255,255,255,0.62); border-radius: 8px; padding: 0.5rem 0.75rem; transition: all 0.18s; }
-    #sidebar .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
-    #sidebar .nav-link.active-link { background: rgba(255,255,255,0.18); color: #fff; font-weight: 500; }
-    #sidebar .section-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.34); padding: 0.5rem 0.75rem 0.2rem; text-transform: uppercase; }
-    #sidebar .brand-area { border-bottom: 1px solid rgba(255,255,255,0.1); }
-    #sidebar .user-area { border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; flex-shrink: 0; }
-    #sidebar .role-badge { font-size: 0.68rem; background: rgba(255,255,255,0.12); border-radius: 4px; padding: 1px 6px; color: rgba(255,255,255,0.65); }
+
+    :root{
+      --gx-dark:#0A2D24;
+      --gx-green:#5E7752;
+      --gx-cream:#CFC2A6;
+      --gx-brown:#8D6B45;
+      --gx-coffee:#5A2B14;
+    }
+
+    /* ===== SIDEBAR ===== */
+    #sidebar{
+      background:var(--gx-dark);
+      color:var(--gx-cream);
+      box-shadow:4px 0 18px rgba(0,0,0,.15);
+    }
+
+    /* ===== LOGO ===== */
+    #sidebar .brand-area{
+      border-bottom:1px solid rgba(207,194,166,.15);
+      background:linear-gradient(
+              180deg,
+              rgba(94,119,82,.15),
+              transparent
+      );
+    }
+
+    #sidebar .brand-title{
+      color:var(--gx-cream);
+      font-size:1.05rem;
+      font-weight:700;
+      letter-spacing:.5px;
+    }
+
+    /* ===== SCROLL ===== */
+    #sidebar ul::-webkit-scrollbar{
+      width:6px;
+    }
+
+    #sidebar ul::-webkit-scrollbar-thumb{
+      background:var(--gx-green);
+      border-radius:10px;
+    }
+
+    /* ===== SECTION ===== */
+    #sidebar .section-label{
+      font-size:.68rem;
+      font-weight:700;
+      letter-spacing:.08em;
+      color:var(--gx-cream);
+      opacity:.75;
+      padding:.7rem .75rem .3rem;
+      text-transform:uppercase;
+    }
+
+    /* ===== LINKS ===== */
+    #sidebar .nav-link{
+      color:var(--gx-cream);
+      opacity:.85;
+      border-radius:12px;
+      padding:.75rem .85rem;
+      transition:.25s ease;
+      margin:0 .25rem;
+      display:flex;
+      align-items:center;
+      gap:.65rem;
+      font-size:.92rem;
+    }
+
+    #sidebar .nav-link i{
+      font-size:1rem;
+      color:var(--gx-cream);
+      transition:.25s;
+    }
+
+    #sidebar .nav-link:hover{
+      background:var(--gx-brown);
+      color:#fff;
+      transform:translateX(4px);
+    }
+
+    #sidebar .nav-link:hover i{
+      color:#fff;
+    }
+
+    /* ===== LINK ACTIVO ===== */
+    #sidebar .active-link{
+      background:var(--gx-green);
+      color:#fff !important;
+      font-weight:600;
+      box-shadow:inset 4px 0 0 var(--gx-cream);
+    }
+
+    #sidebar .active-link i{
+      color:#fff;
+    }
+
+    /* ===== USER AREA ===== */
+    #sidebar .user-area{
+      border-top:1px solid rgba(207,194,166,.15);
+      background:rgba(0,0,0,.12);
+      margin-top:auto;
+    }
+
+    .user-avatar{
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      background:var(--gx-brown);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      flex-shrink:0;
+    }
+
+    .role-badge{
+      background:var(--gx-green);
+      color:#fff;
+      font-size:.68rem;
+      border-radius:20px;
+      padding:3px 10px;
+      display:inline-block;
+    }
+
+    /* ===== BOTON LOGOUT ===== */
+    .logout-btn{
+      width:100%;
+      border:none;
+      border-radius:12px;
+      padding:.8rem;
+      background:var(--gx-coffee);
+      color:#fff;
+      font-weight:600;
+      transition:.25s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.5rem;
+    }
+
+    .logout-btn:hover{
+      background:var(--gx-brown);
+      transform:translateY(-1px);
+    }
+
   </style>
+
+  <!-- ==================== LOGO ==================== -->
 
   <div class="brand-area p-3 text-center">
     <div class="d-flex align-items-center justify-content-center gap-2">
-      <span style="font-size:1.3rem;">&#128722;</span>
-      <span class="fw-bold" style="font-size:1.05rem; letter-spacing:0.5px;">MiniMarket</span>
+      <span style="font-size:1.35rem;">🛒</span>
+      <span class="brand-title">Minimarket GX</span>
     </div>
   </div>
 
-  <ul class="nav flex-column p-2 flex-grow-1 gap-1" style="overflow-y:auto; min-height:0;">
+  <!-- ==================== MENU ==================== -->
+
+  <ul class="nav flex-column p-2 flex-grow-1 gap-1"
+      style="overflow-y:auto;min-height:0;">
+
+    <!-- DASHBOARD -->
     <li class="nav-item">
       <a th:href="@{/dashboard}"
          th:classappend="${currentUri != null and currentUri.startsWith('/dashboard')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-speedometer2"></i>Dashboard
+         class="nav-link">
+        <i class="bi bi-speedometer2"></i>
+        Dashboard
       </a>
     </li>
 
-    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')" class="nav-item mt-2">
+    <!-- EMPLEADOS -->
+    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')"
+        class="nav-item mt-2">
       <span class="section-label">Empleados</span>
     </li>
-    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')" class="nav-item">
+
+    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')"
+        class="nav-item">
       <a th:href="@{/empleados}"
          th:classappend="${currentUri != null and currentUri.startsWith('/empleados')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-person-badge"></i>Gestionar Empleados
+         class="nav-link">
+        <i class="bi bi-person-badge"></i>
+        Gestionar Empleados
       </a>
     </li>
-    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')" class="nav-item">
+
+    <li sec:authorize="hasRole('ADMIN') or hasAuthority('PERM_EMPLEADOS')"
+        class="nav-item">
       <a th:href="@{/roles}"
          th:classappend="${currentUri != null and currentUri.startsWith('/roles')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-shield-lock"></i>Gestionar Roles
+         class="nav-link">
+        <i class="bi bi-shield-lock"></i>
+        Gestionar Roles
       </a>
     </li>
 
-    <li sec:authorize="hasAuthority('PERM_VENTAS')" class="nav-item mt-2">
+    <!-- VENTAS -->
+    <li sec:authorize="hasAuthority('PERM_VENTAS')"
+        class="nav-item mt-2">
       <span class="section-label">Ventas</span>
     </li>
-    <li sec:authorize="hasAuthority('PERM_VENTAS')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_VENTAS')"
+        class="nav-item">
       <a th:href="@{/ventas/nueva}"
          th:classappend="${currentUri != null and currentUri.startsWith('/ventas/nueva')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-cart-plus"></i>Nueva Venta
+         class="nav-link">
+        <i class="bi bi-cart-plus"></i>
+        Nueva Venta
       </a>
     </li>
-    <li sec:authorize="hasAuthority('PERM_VENTAS')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_VENTAS')"
+        class="nav-item">
       <a th:href="@{/ventas}"
          th:classappend="${currentUri != null and currentUri == '/ventas'} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-receipt"></i>Historial Ventas
+         class="nav-link">
+        <i class="bi bi-receipt"></i>
+        Historial Ventas
       </a>
     </li>
 
-    <li sec:authorize="hasAuthority('PERM_INVENTARIO')" class="nav-item mt-2">
+    <!-- INVENTARIO -->
+    <li sec:authorize="hasAuthority('PERM_INVENTARIO')"
+        class="nav-item mt-2">
       <span class="section-label">Inventario</span>
     </li>
-    <li sec:authorize="hasAuthority('PERM_INVENTARIO')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_INVENTARIO')"
+        class="nav-item">
       <a th:href="@{/productos}"
          th:classappend="${currentUri != null and currentUri.startsWith('/productos')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-box-seam"></i>Productos
+         class="nav-link">
+        <i class="bi bi-box-seam"></i>
+        Productos
       </a>
     </li>
-    <li sec:authorize="hasAuthority('PERM_INVENTARIO')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_INVENTARIO')"
+        class="nav-item">
       <a th:href="@{/categorias}"
          th:classappend="${currentUri != null and currentUri.startsWith('/categorias')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-tags"></i>Categorias
+         class="nav-link">
+        <i class="bi bi-tags"></i>
+        Categorías
       </a>
     </li>
 
-    <li sec:authorize="hasAuthority('PERM_CLIENTES')" class="nav-item mt-2">
+    <!-- CLIENTES -->
+    <li sec:authorize="hasAuthority('PERM_CLIENTES')"
+        class="nav-item mt-2">
       <span class="section-label">Clientes</span>
     </li>
-    <li sec:authorize="hasAuthority('PERM_CLIENTES')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_CLIENTES')"
+        class="nav-item">
       <a th:href="@{/clientes}"
          th:classappend="${currentUri != null and currentUri.startsWith('/clientes')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-people"></i>Clientes
+         class="nav-link">
+        <i class="bi bi-people"></i>
+        Clientes
       </a>
     </li>
 
-    <li sec:authorize="hasAuthority('PERM_COMPRAS') or hasAuthority('PERM_PROVEEDORES')" class="nav-item mt-2">
+    <!-- COMPRAS -->
+    <li sec:authorize="hasAuthority('PERM_COMPRAS') or hasAuthority('PERM_PROVEEDORES')"
+        class="nav-item mt-2">
       <span class="section-label">Compras</span>
     </li>
-    <li sec:authorize="hasAuthority('PERM_COMPRAS')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_COMPRAS')"
+        class="nav-item">
       <a th:href="@{/compras/nueva}"
          th:classappend="${currentUri != null and currentUri.startsWith('/compras/nueva')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-truck"></i>Nueva Compra
-      </a>
-    </li>
-    <li sec:authorize="hasAuthority('PERM_COMPRAS')" class="nav-item">
-      <a th:href="@{/compras}"
-         th:classappend="${currentUri != null and currentUri == '/compras'} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-bag-check"></i>Historial Compras
-      </a>
-    </li>
-    <li sec:authorize="hasAuthority('PERM_PROVEEDORES')" class="nav-item">
-      <a th:href="@{/proveedores}"
-         th:classappend="${currentUri != null and currentUri.startsWith('/proveedores')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-building"></i>Proveedores
+         class="nav-link">
+        <i class="bi bi-truck"></i>
+        Nueva Compra
       </a>
     </li>
 
-    <li sec:authorize="hasAuthority('PERM_REPORTES')" class="nav-item mt-2">
-      <span class="section-label">Analisis</span>
+    <li sec:authorize="hasAuthority('PERM_COMPRAS')"
+        class="nav-item">
+      <a th:href="@{/compras}"
+         th:classappend="${currentUri != null and currentUri == '/compras'} ? ' active-link' : ''"
+         class="nav-link">
+        <i class="bi bi-bag-check"></i>
+        Historial Compras
+      </a>
     </li>
-    <li sec:authorize="hasAuthority('PERM_REPORTES')" class="nav-item">
+
+    <li sec:authorize="hasAuthority('PERM_PROVEEDORES')"
+        class="nav-item">
+      <a th:href="@{/proveedores}"
+         th:classappend="${currentUri != null and currentUri.startsWith('/proveedores')} ? ' active-link' : ''"
+         class="nav-link">
+        <i class="bi bi-building"></i>
+        Proveedores
+      </a>
+    </li>
+
+    <!-- REPORTES -->
+    <li sec:authorize="hasAuthority('PERM_REPORTES')"
+        class="nav-item mt-2">
+      <span class="section-label">Análisis</span>
+    </li>
+
+    <li sec:authorize="hasAuthority('PERM_REPORTES')"
+        class="nav-item">
       <a th:href="@{/reportes}"
          th:classappend="${currentUri != null and currentUri.startsWith('/reportes')} ? ' active-link' : ''"
-         class="nav-link d-flex align-items-center gap-2">
-        <i class="bi bi-bar-chart-line"></i>Reportes
+         class="nav-link">
+        <i class="bi bi-bar-chart-line"></i>
+        Reportes
       </a>
     </li>
 
   </ul>
 
+  <!-- ==================== USUARIO ==================== -->
+
   <div class="user-area p-3">
+
     <div class="d-flex align-items-center gap-2 mb-3">
-      <div style="width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-        <i class="bi bi-person-fill" style="font-size:0.9rem;"></i>
+
+      <div class="user-avatar">
+        <i class="bi bi-person-fill"></i>
       </div>
+
       <div class="flex-grow-1 overflow-hidden">
-        <div sec:authentication="name" class="fw-semibold text-truncate" style="font-size:0.85rem; color:#fff;"></div>
-        <div class="role-badge d-inline-block mt-1">Usuario activo</div>
+        <div sec:authentication="name"
+             class="fw-semibold text-truncate"
+             style="font-size:.85rem;color:var(--gx-cream);">
+        </div>
+
+        <div class="role-badge mt-1">
+          Usuario activo
+        </div>
       </div>
+
     </div>
-    <form th:action="@{/logout}" method="post" class="m-0 p-0 w-100">
-      <button type="submit" class="btn btn-danger w-100" title="Cerrar sesion"
-              style="background: #ef4444; border: 1px solid #dc2626; color: #fff; font-weight: 500; padding: 0.6rem 0.75rem; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-        <i class="bi bi-box-arrow-right" style="font-size: 1.1rem;"></i>
-        <span>Cerrar sesión</span>
+
+    <form th:action="@{/logout}" method="post" class="m-0">
+
+      <button type="submit" class="logout-btn">
+        <i class="bi bi-box-arrow-right"></i>
+        Cerrar sesión
       </button>
+
     </form>
+
   </div>
+
 </nav>
 
 </body>

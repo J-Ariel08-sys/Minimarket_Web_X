@@ -2,19 +2,32 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <title>Compras - MiniMarket</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Compras - MiniMarket GX</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
-  <style> body{background:#f0f2f5;} .main-content{margin-left:240px;padding:24px;} </style>
+  <style>
+    :root{--gx-dark:#0f2d21;--gx-green:#506f48;--gx-cream:#d5c5a5;--gx-brown:#8a6540;--gx-deep:#4b2414;--gx-bg:#eee8dc;--gx-card:#fffaf0;--gx-border:rgba(75,36,20,.14);--gx-shadow:0 14px 35px rgba(75,36,20,.12);} 
+    body{background:linear-gradient(135deg,var(--gx-bg),#f7f2e8);color:var(--gx-deep);} .main-content{margin-left:240px;padding:24px;min-height:100vh;}
+    .page-hero{background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));border-radius:22px;padding:22px;box-shadow:var(--gx-shadow);color:var(--gx-cream);position:relative;overflow:hidden;}
+    .page-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(213,197,165,.14);} 
+    .btn-gx{background:linear-gradient(135deg,var(--gx-brown),var(--gx-deep));color:#fff;border:0;border-radius:14px;box-shadow:0 10px 20px rgba(75,36,20,.18);font-weight:700;}
+    .btn-gx:hover{transform:translateY(-1px);color:#fff;filter:brightness(1.04);} 
+    .gx-card{background:rgba(255,250,240,.96);border:1px solid var(--gx-border);border-radius:20px;box-shadow:var(--gx-shadow);overflow:hidden;}
+    .table{--bs-table-bg:transparent;} .table thead th{background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));color:var(--gx-cream);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;border:0;padding:14px;} .table tbody td{padding:14px;border-color:rgba(75,36,20,.09);} .table tbody tr:hover{background:rgba(80,111,72,.08);} 
+    .purchase-id{color:var(--gx-brown);font-weight:900;} .badge-gx{background:rgba(80,111,72,.15);color:var(--gx-dark);border:1px solid rgba(80,111,72,.22);} .money{color:var(--gx-brown);font-weight:900;} .btn-eye{border-color:var(--gx-brown);color:var(--gx-brown);border-radius:10px;} .btn-eye:hover{background:var(--gx-brown);color:#fff;}
+    .alert{border-radius:16px;border:0;box-shadow:0 8px 18px rgba(75,36,20,.08);} @media(max-width:992px){.main-content{margin-left:0;padding:16px;}}
+  </style>
 </head>
 <body>
 <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 <div class="main-content">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold mb-0"><i class="bi bi-bag-check me-2"></i>Historial de Compras</h4>
-    <a th:href="@{/compras/nueva}" class="btn btn-warning">
-      <i class="bi bi-truck me-2"></i>Nueva Compra
-    </a>
+  <div class="page-hero d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <div class="small opacity-75 fw-semibold">Minimarket GX · Abastecimiento</div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-bag-check me-2"></i>Historial de Compras</h4>
+    </div>
+    <a th:href="@{/compras/nueva}" class="btn btn-gx"><i class="bi bi-truck me-2"></i>Nueva Compra</a>
   </div>
 
   <div th:if="${exito}" class="alert alert-success alert-dismissible fade show">
@@ -22,38 +35,20 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
+  <div class="gx-card">
+    <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
-        <thead class="table-dark">
-          <tr>
-            <th>#</th><th>Fecha</th><th>Empleado</th><th>Proveedor</th>
-            <th class="text-center">Estado</th><th class="text-end">Total</th><th class="text-center">Acciones</th>
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>Fecha</th><th>Empleado</th><th>Proveedor</th><th class="text-center">Estado</th><th class="text-end">Total</th><th class="text-center">Acciones</th></tr></thead>
         <tbody>
-          <tr th:if="${compras.isEmpty()}">
-            <td colspan="7" class="text-center py-4 text-muted">No hay compras registradas</td>
-          </tr>
+          <tr th:if="${compras.isEmpty()}"><td colspan="7" class="text-center py-5 text-muted"><i class="bi bi-bag-x fs-2 d-block mb-2"></i>No hay compras registradas</td></tr>
           <tr th:each="c : ${compras}">
-            <td><strong class="text-warning">#<span th:text="${c.idCompra}"></span></strong></td>
-            <td>
-              <span th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></span>
-              <br/><small class="text-muted" th:text="${#temporals.format(c.fecha,'HH:mm')}"></small>
-            </td>
-            <td th:text="${c.empleado.nombre + ' ' + c.empleado.apellido}"></td>
+            <td><strong class="purchase-id">#<span th:text="${c.idCompra}"></span></strong></td>
+            <td><span th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></span><br/><small class="text-muted" th:text="${#temporals.format(c.fecha,'HH:mm')}"></small></td>
+            <td class="fw-semibold" th:text="${c.empleado.nombre + ' ' + c.empleado.apellido}"></td>
             <td th:text="${c.proveedor?.nombre ?: 'Sin proveedor'}"></td>
-            <td class="text-center">
-              <span class="badge bg-success" th:text="${c.estado}"></span>
-            </td>
-            <td class="text-end fw-bold text-warning">
-              Bs <span th:text="${#numbers.formatDecimal(c.total,1,2)}"></span>
-            </td>
-            <td class="text-center">
-              <a th:href="@{/compras/detalle/{id}(id=${c.idCompra})}" class="btn btn-sm btn-outline-warning">
-                <i class="bi bi-eye"></i>
-              </a>
-            </td>
+            <td class="text-center"><span class="badge rounded-pill badge-gx" th:text="${c.estado}"></span></td>
+            <td class="text-end money">Bs <span th:text="${#numbers.formatDecimal(c.total,1,2)}"></span></td>
+            <td class="text-center"><a th:href="@{/compras/detalle/{id}(id=${c.idCompra})}" class="btn btn-sm btn-eye"><i class="bi bi-eye"></i></a></td>
           </tr>
         </tbody>
       </table>
