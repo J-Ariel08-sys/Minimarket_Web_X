@@ -9,58 +9,22 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    body { background: #f0f2f5; }
+    body { background: #f0f2f5; margin: 0; }
     .main-content { margin-left: 240px; padding: 0; min-height: 100vh; }
 
     /* Top header */
     .top-header {
       background: #fff;
       border-bottom: 1px solid #e5e7eb;
-      padding: 0.75rem 1.5rem;
+      padding: 0.5rem 1rem;
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 1rem;
       position: sticky;
       top: 0;
       z-index: 50;
     }
-    .search-bar {
-      flex: 1;
-      max-width: 340px;
-      position: relative;
-    }
-    .search-bar input {
-      width: 100%;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 0.45rem 0.75rem 0.45rem 2.2rem;
-      font-size: 0.85rem;
-      background: #f9fafb;
-      color: #374151;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .search-bar input:focus { border-color: #6366f1; }
-    .search-bar .bi-search {
-      position: absolute;
-      left: 0.65rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #9ca3af;
-      font-size: 0.82rem;
-    }
-    .header-icon {
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      display: flex; align-items: center; justify-content: center;
-      color: #6b7280;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: background 0.18s;
-    }
-    .header-icon:hover { background: #e5e7eb; }
     .user-chip {
       display: flex; align-items: center; gap: 0.5rem;
       background: #f3f4f6;
@@ -79,29 +43,29 @@
     .user-chip-role { font-size: 0.72rem; color: #9ca3af; }
 
     /* Page body padding */
-    .page-body { padding: 1.5rem; }
+    .page-body { padding: 1rem; overflow-x: hidden; }
 
-    /* Stat cards */
+    /* Stat cards - COMPACT */
     .stat-card {
-      border-radius: 12px;
+      border-radius: 10px;
       border: none;
-      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
-      padding: 1.2rem 1.25rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      padding: 1rem;
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
       background: #fff;
     }
     .stat-icon {
-      width: 48px; height: 48px;
-      border-radius: 12px;
+      width: 42px; height: 42px;
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       flex-shrink: 0;
     }
-    .stat-label { font-size: 0.78rem; color: #6b7280; margin-bottom: 0.2rem; }
-    .stat-value { font-size: 1.35rem; font-weight: 700; color: #111827; line-height: 1; }
-    .stat-sub { font-size: 0.74rem; margin-top: 0.3rem; }
+    .stat-label { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.1rem; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; color: #111827; line-height: 1; }
+    .stat-sub { font-size: 0.7rem; margin-top: 0.2rem; }
 
     /* Chart cards */
     .chart-card {
@@ -201,29 +165,41 @@
 
   <!-- ===== TOP HEADER ===== -->
   <div class="top-header">
-    <div class="search-bar">
-      <i class="bi bi-search"></i>
-      <input type="text" placeholder="Buscar en el sistema..."/>
-    </div>
-    <div class="ms-auto d-flex align-items-center gap-2">
-      <div class="header-icon"><i class="bi bi-bell"></i></div>
-      <div class="header-icon"><i class="bi bi-gear"></i></div>
-      <div class="user-chip">
-        <div class="user-avatar">
-          <i class="bi bi-person-fill"></i>
-        </div>
-        <div>
-          <div class="user-chip-name" sec:authentication="name">usuario</div>
-          <div class="user-chip-role">
-            <span sec:authorize="hasRole('ADMIN')">Administrador</span>
-            <span sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')">Bodeguero</span>
-            <span sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')">Cajero</span>
-          </div>
-        </div>
-        <i class="bi bi-chevron-down ms-1" style="font-size:0.7rem; color:#9ca3af;"></i>
+
+    <div class="user-chip">
+      <div class="user-avatar">
+        <i class="bi bi-person-fill"></i>
       </div>
-      <div class="text-muted" style="font-size:0.8rem;" th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}"></div>
+
+      <div>
+        <div class="user-chip-name" sec:authentication="name">
+          usuario
+        </div>
+
+        <div class="user-chip-role">
+          <span sec:authorize="hasRole('ADMIN')">
+            Administrador
+          </span>
+
+          <span sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')">
+            Bodeguero
+          </span>
+
+          <span sec:authorize="hasRole('CAJERO') and !hasRole('ADMIN') and !hasRole('ALMACEN')">
+            Cajero
+          </span>
+        </div>
+      </div>
+
+      <i class="bi bi-chevron-down ms-1"
+         style="font-size:0.7rem; color:#9ca3af;"></i>
     </div>
+
+    <div class="text-muted"
+         style="font-size:0.8rem;"
+         th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}">
+    </div>
+
   </div>
 
   <!-- ===== PAGE BODY ===== -->
@@ -243,8 +219,8 @@
     <div sec:authorize="hasRole('ADMIN')">
 
       <!-- Tarjetas de estadisticas -->
-      <div class="row g-3 mb-4">
-        <div class="col-xl col-md-4 col-6">
+      <div class="row g-2 mb-4">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#ede9fe;">
               <i class="bi bi-cash-stack" style="color:#7c3aed;"></i>
@@ -256,7 +232,7 @@
             </div>
           </div>
         </div>
-        <div class="col-xl col-md-4 col-6">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#dbeafe;">
               <i class="bi bi-graph-up-arrow" style="color:#2563eb;"></i>
@@ -268,7 +244,7 @@
             </div>
           </div>
         </div>
-        <div class="col-xl col-md-4 col-6">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#dcfce7;">
               <i class="bi bi-box-seam" style="color:#16a34a;"></i>
@@ -280,7 +256,7 @@
             </div>
           </div>
         </div>
-        <div class="col-xl col-md-4 col-6">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#e0f2fe;">
               <i class="bi bi-people" style="color:#0284c7;"></i>
@@ -292,7 +268,7 @@
             </div>
           </div>
         </div>
-        <div class="col-xl col-md-4 col-6">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-12">
           <div class="stat-card" th:classappend="${stockBajo.size() > 0} ? 'border border-danger border-opacity-25' : ''">
             <div class="stat-icon" th:style="${stockBajo.size() > 0} ? 'background:#fee2e2;' : 'background:#dcfce7;'">
               <i class="bi bi-exclamation-triangle" th:style="${stockBajo.size() > 0} ? 'color:#dc2626;' : 'color:#16a34a;'"></i>
@@ -396,8 +372,8 @@
     <div sec:authorize="hasRole('ALMACEN') and !hasRole('ADMIN')">
 
       <!-- Stat cards -->
-      <div class="row g-3 mb-4">
-        <div class="col-md-3 col-6">
+      <div class="row g-2 mb-4">
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#dbeafe;">
               <i class="bi bi-box-seam" style="color:#2563eb;"></i>
@@ -409,7 +385,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-3 col-6">
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#fee2e2;">
               <i class="bi bi-exclamation-triangle" style="color:#dc2626;"></i>
@@ -421,7 +397,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-3 col-6">
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#fef3c7;">
               <i class="bi bi-slash-circle" style="color:#d97706;"></i>
@@ -433,7 +409,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-3 col-6">
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
           <div class="stat-card">
             <div class="stat-icon" style="background:#dcfce7;">
               <i class="bi bi-truck" style="color:#16a34a;"></i>

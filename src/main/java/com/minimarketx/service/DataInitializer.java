@@ -32,6 +32,7 @@ public class DataInitializer implements CommandLineRunner {
         asegurarRolExacto("ADMIN",   "Administrador con acceso total");
         asegurarRolExacto("CAJERO",  "Cajero del minimarket");
         asegurarRolExacto("ALMACEN", "Encargado de almacen");
+        actualizarPermisosBase();
 
         Rol adminRol   = rolRepository.findByNombreExacto("ADMIN").orElseThrow();
         Rol cajeroRol  = rolRepository.findByNombreExacto("CAJERO").orElseThrow();
@@ -64,6 +65,58 @@ public class DataInitializer implements CommandLineRunner {
             rolRepository.save(rol);
             System.out.println(">> Rol creado: " + nombre);
         }
+    }
+
+    private void actualizarPermisosBase() {
+        rolRepository.findAll().forEach(rol -> {
+            boolean changed = false;
+            String nombre = rol.getNombre();
+
+            if ("ADMIN".equals(nombre) || "Administrador".equals(nombre) || "GERENTE".equals(nombre)) {
+                changed |= aplicarPermisos(rol, true, true, true, true, true, true, "ADMIN".equals(nombre));
+            } else if ("CAJERO".equals(nombre)) {
+                changed |= aplicarPermisos(rol, true, true, true, false, false, false, false);
+            } else if ("ALMACEN".equals(nombre) || "BODEGUERO".equals(nombre)) {
+                changed |= aplicarPermisos(rol, false, true, false, true, true, false, false);
+            }
+
+            if (changed) rolRepository.save(rol);
+        });
+    }
+
+    private boolean aplicarPermisos(Rol rol, boolean ventas, boolean inventario, boolean clientes,
+                                    boolean compras, boolean proveedores, boolean reportes,
+                                    boolean empleados) {
+        boolean changed = false;
+        if (!Boolean.valueOf(ventas).equals(rol.getPermisoVentas())) {
+            rol.setPermisoVentas(ventas);
+            changed = true;
+        }
+        if (!Boolean.valueOf(inventario).equals(rol.getPermisoInventario())) {
+            rol.setPermisoInventario(inventario);
+            changed = true;
+        }
+        if (!Boolean.valueOf(clientes).equals(rol.getPermisoClientes())) {
+            rol.setPermisoClientes(clientes);
+            changed = true;
+        }
+        if (!Boolean.valueOf(compras).equals(rol.getPermisoCompras())) {
+            rol.setPermisoCompras(compras);
+            changed = true;
+        }
+        if (!Boolean.valueOf(proveedores).equals(rol.getPermisoProveedores())) {
+            rol.setPermisoProveedores(proveedores);
+            changed = true;
+        }
+        if (!Boolean.valueOf(reportes).equals(rol.getPermisoReportes())) {
+            rol.setPermisoReportes(reportes);
+            changed = true;
+        }
+        if (!Boolean.valueOf(empleados).equals(rol.getPermisoEmpleados())) {
+            rol.setPermisoEmpleados(empleados);
+            changed = true;
+        }
+        return changed;
     }
 
     // ── Admin ─────────────────────────────────────────────────────────────────

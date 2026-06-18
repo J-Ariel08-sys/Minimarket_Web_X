@@ -1,6 +1,5 @@
 package com.minimarketx.minimarket;
 
-import com.minimarketx.service.EmpleadoDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +9,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import com.minimarketx.service.EmpleadoDetailsService;
 
 @Configuration
 @EnableWebSecurity
@@ -37,10 +38,13 @@ public class SecurityConfig {
             .authenticationProvider(authProvider())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/db-check", "/css/**", "/js/**", "/img/**").permitAll()
-                .requestMatchers("/empleados/**").hasRole("ADMIN")
-                .requestMatchers("/proveedores/**").hasAnyRole("ADMIN", "ALMACEN")
-                .requestMatchers("/compras/**").hasAnyRole("ADMIN", "ALMACEN")
-                .requestMatchers("/reportes/**").hasRole("ADMIN")
+                .requestMatchers("/empleados/**", "/roles/**").hasRole("ADMIN")
+                .requestMatchers("/proveedores/**").hasAuthority("PERM_PROVEEDORES")
+                .requestMatchers("/compras/**").hasAuthority("PERM_COMPRAS")
+                .requestMatchers("/reportes/**").hasAuthority("PERM_REPORTES")
+                .requestMatchers("/productos/**", "/categorias/**").hasAuthority("PERM_INVENTARIO")
+                .requestMatchers("/clientes/**").hasAuthority("PERM_CLIENTES")
+                .requestMatchers("/ventas/**").hasAuthority("PERM_VENTAS")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
