@@ -2,210 +2,249 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Clientes - MiniMarket GX</title>
+  <title>Clientes - Minimarket GX</title>
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+
   <style>
     :root{
-      --gx-dark:#0d2f23;
-      --gx-green:#4f6f46;
-      --gx-cream:#d8c9a6;
-      --gx-brown:#8a653f;
-      --gx-choco:#522614;
-      --gx-bg:#f4efe3;
-      --gx-card:#fffaf0;
-      --gx-line:rgba(82,38,20,.14);
+      --gx-dark:#0A2D24;
+      --gx-green:#5E7752;
+      --gx-cream:#CFC2A6;
+      --gx-brown:#8D6B45;
+      --gx-coffee:#5A2B14;
     }
+
     body{
+      background:linear-gradient(135deg, var(--gx-cream), #fff);
       margin:0;
-      background:
-        radial-gradient(circle at 85% 5%, rgba(79,111,70,.2), transparent 34%),
-        linear-gradient(135deg,#f8f2e4 0%,#efe3c7 55%,#dfc8a0 100%);
-      min-height:100vh;
-      color:var(--gx-choco);
-    }
-    .main-content{margin-left:240px;padding:24px;}
-    .page-hero{
-      background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));
-      border-radius:24px;
-      padding:20px;
-      color:#fff;
-      box-shadow:0 18px 40px rgba(13,47,35,.22);
-      overflow:hidden;
-      position:relative;
-    }
-    .page-hero::after{
-      content:"";
-      position:absolute;
-      width:220px;height:220px;
-      right:-75px;top:-85px;
-      border-radius:50%;
-      background:rgba(216,201,166,.18);
-    }
-    .hero-icon{
-      width:48px;height:48px;
-      border-radius:16px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:rgba(216,201,166,.22);
-      color:var(--gx-cream);
-      font-size:1.35rem;
-    }
-    .btn-gx-primary{
-      background:var(--gx-cream);
+      font-family:'Segoe UI', system-ui, sans-serif;
       color:var(--gx-dark);
-      border:none;
-      border-radius:14px;
-      padding:.72rem 1rem;
-      font-weight:700;
-      box-shadow:0 10px 24px rgba(0,0,0,.18);
     }
-    .btn-gx-primary:hover{background:#efe0b8;color:var(--gx-dark);transform:translateY(-1px);}
-    .alert{border-radius:16px;border:none;box-shadow:0 10px 25px rgba(82,38,20,.08);}
-    .gx-table-card{
-      background:rgba(255,250,240,.94);
-      border:1px solid var(--gx-line);
-      border-radius:24px;
-      overflow:hidden;
-      box-shadow:0 18px 45px rgba(82,38,20,.14);
+
+    .main-content{
+      margin-left:240px;
+      padding:24px;
+      min-height:100vh;
     }
-    .table{--bs-table-bg:transparent;}
-    .table thead th{
-      background:var(--gx-choco);
+
+    .page-header{
+      background:var(--gx-dark);
       color:var(--gx-cream);
-      border:0;
-      padding:1rem;
-      font-size:.82rem;
+      border-radius:18px;
+      padding:22px 24px;
+      box-shadow:0 10px 28px rgba(10,45,36,.22);
+    }
+
+    .page-header h4{
+      color:var(--gx-cream);
+    }
+
+    .btn-gx-primary{
+      background:var(--gx-green);
+      color:#fff;
+      border:1px solid var(--gx-green);
+      border-radius:12px;
+      font-weight:700;
+      padding:10px 16px;
+      transition:.25s;
+    }
+
+    .btn-gx-primary:hover{
+      background:var(--gx-brown);
+      border-color:var(--gx-brown);
+      color:#fff;
+      transform:translateY(-1px);
+    }
+
+    .gx-card{
+      background:#fff;
+      border:1px solid rgba(90,43,20,.15);
+      border-radius:18px;
+      box-shadow:0 10px 28px rgba(10,45,36,.12);
+      overflow:hidden;
+    }
+
+    .gx-table thead th{
+      background:var(--gx-dark);
+      color:var(--gx-cream);
+      font-size:.78rem;
       text-transform:uppercase;
       letter-spacing:.04em;
+      padding:14px 16px;
+      border:none;
     }
-    .table tbody td{
-      padding:1rem;
-      border-color:rgba(82,38,20,.1);
-      color:var(--gx-choco);
+
+    .gx-table tbody td{
+      padding:15px 16px;
+      border-bottom:1px solid rgba(90,43,20,.10);
       vertical-align:middle;
     }
-    .table-hover tbody tr:hover{background:rgba(216,201,166,.22);}
+
+    .gx-table tbody tr:hover{
+      background:rgba(207,194,166,.20);
+    }
+
     .client-avatar{
-      width:40px;height:40px;
+      width:42px;
+      height:42px;
       border-radius:14px;
-      background:linear-gradient(135deg,var(--gx-dark),var(--gx-green));
-      color:var(--gx-cream);
+      background:var(--gx-green);
+      color:#fff;
       display:flex;
       align-items:center;
       justify-content:center;
+      font-weight:800;
       flex-shrink:0;
     }
-    .badge-debt{
-      background:rgba(138,101,63,.15);
-      color:var(--gx-choco);
-      border:1px solid rgba(138,101,63,.22);
-      border-radius:999px;
-      padding:.38rem .65rem;
+
+    .client-name{
+      color:var(--gx-dark);
+      font-weight:800;
+    }
+
+    .client-email{
+      color:var(--gx-brown);
+      font-size:.78rem;
+    }
+
+    .badge-gx{
+      background:rgba(94,119,82,.16);
+      color:var(--gx-dark);
+      border:1px solid rgba(94,119,82,.25);
+      border-radius:20px;
+      padding:6px 10px;
       font-weight:700;
     }
-    .badge-debt-danger{
-      background:rgba(220,38,38,.12);
-      color:#b91c1c;
-      border:1px solid rgba(220,38,38,.2);
-      border-radius:999px;
-      padding:.38rem .65rem;
-      font-weight:700;
+
+    .btn-gx-edit{
+      border:1px solid var(--gx-green);
+      color:var(--gx-green);
+      background:#fff;
+      border-radius:10px;
     }
-    .btn-action{
-      width:34px;height:34px;
-      border-radius:12px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
+
+    .btn-gx-edit:hover{
+      background:var(--gx-green);
+      color:#fff;
     }
-    .btn-outline-primary{--bs-btn-color:var(--gx-green);--bs-btn-border-color:rgba(79,111,70,.45);--bs-btn-hover-bg:var(--gx-green);--bs-btn-hover-border-color:var(--gx-green);}
-    .btn-outline-danger{border-color:rgba(82,38,20,.3);color:var(--gx-choco);}
-    .btn-outline-danger:hover{background:var(--gx-choco);border-color:var(--gx-choco);color:#fff;}
-    .empty-state{padding:3rem 1rem;text-align:center;color:rgba(82,38,20,.62);}
-    .empty-state i{font-size:2.2rem;color:var(--gx-green);}
-    @media(max-width:992px){.main-content{margin-left:0;padding:16px;}.page-hero{border-radius:18px;}}
+
+    .btn-gx-delete{
+      border:1px solid var(--gx-coffee);
+      color:var(--gx-coffee);
+      background:#fff;
+      border-radius:10px;
+    }
+
+    .btn-gx-delete:hover{
+      background:var(--gx-coffee);
+      color:#fff;
+    }
+
+    .alert-success{
+      background:rgba(94,119,82,.16);
+      border:1px solid var(--gx-green);
+      color:var(--gx-dark);
+      border-radius:14px;
+    }
   </style>
 </head>
+
 <body>
+
 <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
 <div class="main-content">
 
-  <div class="page-hero d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-    <div class="d-flex align-items-center gap-3 position-relative">
-      <div class="hero-icon"><i class="bi bi-people-fill"></i></div>
-      <div>
-        <h4 class="fw-bold mb-1">Clientes</h4>
-        <div style="font-size:.88rem;opacity:.82;">Administra compradores, contacto y control de deudas.</div>
-      </div>
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-people me-2"></i>Clientes
+      </h4>
+      <p class="mb-0" style="opacity:.8;font-size:.85rem;">
+        Gestión de clientes registrados en Minimarket GX
+      </p>
     </div>
-    <a th:href="@{/clientes/nuevo}" class="btn btn-gx-primary position-relative">
+
+    <a th:href="@{/clientes/nuevo}" class="btn btn-gx-primary">
       <i class="bi bi-person-plus me-2"></i>Nuevo Cliente
     </a>
   </div>
 
   <div th:if="${exito}" class="alert alert-success alert-dismissible fade show">
+    <i class="bi bi-check-circle me-2"></i>
     <span th:text="${exito}"></span>
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 
-  <div class="gx-table-card">
+  <div class="gx-card">
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+      <table class="table gx-table align-middle mb-0">
         <thead>
           <tr>
-            <th>#</th><th>Nombre</th><th>CI</th><th>Teléfono</th>
-            <th class="text-end">Deuda</th><th class="text-center">Acciones</th>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>CI</th>
+            <th>Teléfono</th>
+            <th class="text-center">Acciones</th>
           </tr>
         </thead>
+
         <tbody>
           <tr th:if="${clientes.isEmpty()}">
-            <td colspan="6">
-              <div class="empty-state">
-                <i class="bi bi-person-plus d-block mb-2"></i>
-                No hay clientes registrados
-              </div>
+            <td colspan="5" class="text-center py-5">
+              <i class="bi bi-person-x fs-2 d-block mb-2" style="color:var(--gx-brown);"></i>
+              <span style="color:var(--gx-brown);">No hay clientes registrados</span>
             </td>
           </tr>
+
           <tr th:each="c : ${clientes}">
-            <td th:text="${c.idCliente}" class="text-muted small"></td>
+            <td class="small fw-bold" style="color:var(--gx-brown);" th:text="${c.idCliente}"></td>
+
             <td>
               <div class="d-flex align-items-center gap-3">
-                <div class="client-avatar"><i class="bi bi-person-fill"></i></div>
+                <div class="client-avatar">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+
                 <div>
-                  <strong th:text="${c.nombreCompleto}"></strong>
-                  <br/><small class="text-muted" th:text="${c.email}"></small>
+                  <div class="client-name" th:text="${c.nombreCompleto}"></div>
+                  <div class="client-email" th:text="${c.email ?: 'Sin correo registrado'}"></div>
                 </div>
               </div>
             </td>
-            <td th:text="${c.ci ?: '-'}"></td>
-            <td th:text="${c.telefono ?: '-'}"></td>
-            <td class="text-end">
-              <span th:if="${c.deudaTotal != null and c.deudaTotal.doubleValue() > 0}"
-                    class="badge-debt-danger"
-                    th:text="'Bs ' + ${#numbers.formatDecimal(c.deudaTotal, 1, 2)}"></span>
-              <span th:unless="${c.deudaTotal != null and c.deudaTotal.doubleValue() > 0}"
-                    class="badge-debt">Bs 0.00</span>
+
+            <td>
+              <span class="badge-gx" th:text="${c.ci ?: '-'}"></span>
             </td>
+
+            <td>
+              <span th:text="${c.telefono ?: '-'}"></span>
+            </td>
+
             <td class="text-center">
-              <a th:href="@{/clientes/editar/{id}(id=${c.idCliente})}" class="btn btn-sm btn-outline-primary btn-action me-1" title="Editar">
+              <a th:href="@{/clientes/editar/{id}(id=${c.idCliente})}"
+                 class="btn btn-sm btn-gx-edit me-1">
                 <i class="bi bi-pencil"></i>
               </a>
+
               <a th:href="@{/clientes/eliminar/{id}(id=${c.idCliente})}"
-                 class="btn btn-sm btn-outline-danger btn-action"
-                 title="Desactivar"
+                 class="btn btn-sm btn-gx-delete"
                  onclick="return confirm('¿Desactivar este cliente?')">
                 <i class="bi bi-trash"></i>
               </a>
             </td>
           </tr>
         </tbody>
+
       </table>
     </div>
   </div>
+
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
